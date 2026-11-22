@@ -632,6 +632,11 @@ const PropertyMarketplace = () => {
                 <p className="text-[#6e6e73] text-sm leading-relaxed">Compound walls, boundary fencing, and gates sourced from vetted local suppliers. <span className="text-emerald-600 font-medium">Browse suppliers →</span></p>
               </Link>
 
+              <Link href="/services" className="bg-white p-6 sm:p-8 min-w-0 block group hover:bg-emerald-50/50 transition-colors">
+                <h3 className="text-lg font-semibold text-[#1d1d1f] mb-2 group-hover:text-emerald-600 transition-colors">Skilled Trades &amp; Maintenance</h3>
+                <p className="text-[#6e6e73] text-sm leading-relaxed">Masons, plumbers, electricians, painters and property upkeep across Andhra and Hyderabad. <span className="text-emerald-600 font-medium">Hire a trade →</span></p>
+              </Link>
+
               <Link href="/get-a-quote" className="bg-white p-6 sm:p-8 min-w-0 block group hover:bg-emerald-50/50 transition-colors">
                 <h3 className="text-lg font-semibold text-[#1d1d1f] mb-2 group-hover:text-emerald-600 transition-colors">Safeguard Your Home</h3>
                 <p className="text-[#6e6e73] text-sm leading-relaxed">CCTV, smart locks, and alarm systems to keep your property secure. <span className="text-emerald-600 font-medium">Get a quote →</span></p>

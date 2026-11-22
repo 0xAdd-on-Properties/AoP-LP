@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDbUser } from '@/lib/db-user';
+import { getDbUser, sql } from '@/lib/db-user';
+
+export const maxDuration = 30;
+
+const SERVICE_CATEGORIES = [
+  'Architects',
+  'Property Maintenance & Facility Management',
+  'Civil Contractors',
+  'Labour & Manpower Contractors',
+];
 
 const TWENTY_BASE = process.env.TWENTY_API_BASE_URL || 'http://127.0.0.1:9030';
 
@@ -17,20 +26,51 @@ export async function GET(req: NextRequest) {
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbUser.is_admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
-  const apiKey = process.env.TWENTY_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'CRM not configured. Set TWENTY_API_KEY in the server environment.' },
-      { status: 503 }
-    );
-  }
-
   const { searchParams } = new URL(req.url);
-  const limit = searchParams.get('limit') || '50';
+  // Twenty's REST API costs roughly 0.1-0.2s per record, so keep pages small.
+  const limit = String(Math.min(Math.max(Number(searchParams.get('limit')) || 25, 1), 50));
   const cursor = searchParams.get('cursor');
   const search = searchParams.get('search') ?? '';
   const grade = searchParams.get('grade');
   const stage = searchParams.get('stage');
+
+  // Twenty CRM lives on the RackNerd box (127.0.0.1:9030 behind an SSH tunnel), so it is
+  // only reachable when that tunnel is up. When it isn't, serve our own supplier directory
+  // so the admin can still see lists without SSH.
+  const localFallback = async (reason: string) => {
+    const rows = await sql`
+      SELECT id, name, category, city, state, website, verified, claimed_by_sku_id, scope
+      FROM supplier_directory
+      WHERE (${search} = '' OR name ILIKE ${'%' + search + '%'})
+      ORDER BY verified DESC, name ASC
+      LIMIT 500`;
+    const companies = rows
+      .map((c: any) => {
+        const stageValue = c.claimed_by_sku_id ? 'ONBOARDED' : c.verified ? 'VERIFIED' : 'UNGRADED';
+        const persona = SERVICE_CATEGORIES.includes(c.category) ? 'service_provider' : 'materials_supplier';
+        return {
+          id: String(c.id),
+          name: c.name,
+          domain: c.website ? String(c.website).replace(/^https?:\/\//, '').replace(/\/.*$/, '') : '',
+          categories: c.category,
+          city: c.city ?? c.state ?? null,
+          supplierGrade: '',
+          pipelineStage: stageValue,
+          gradeScore: null,
+          persona,
+        };
+      })
+      .filter((c: any) => !stage || c.pipelineStage === stage);
+    return NextResponse.json({
+      companies,
+      pageInfo: { hasNextPage: false, endCursor: null },
+      source: 'local',
+      crmNote: reason,
+    });
+  };
+
+  const apiKey = process.env.TWENTY_API_KEY;
+  if (!apiKey) return localFallback('CRM is not configured on this server (TWENTY_API_KEY missing).');
 
   const filters: string[] = [];
   if (search) filters.push(`name[ilike]:%25${encodeURIComponent(search)}%25`);
@@ -39,6 +79,7 @@ export async function GET(req: NextRequest) {
 
   const url = new URL(`${TWENTY_BASE}/rest/companies`);
   url.searchParams.set('limit', limit);
+  url.searchParams.set('depth', '0');
   if (cursor) url.searchParams.set('starting_after', cursor);
   if (filters.length === 1) {
     url.searchParams.set('filter', filters[0]);
@@ -51,14 +92,19 @@ export async function GET(req: NextRequest) {
     upstream = await fetch(url, {
       headers: { Authorization: `Bearer ${apiKey}` },
       cache: 'no-store',
+      signal: AbortSignal.timeout(20000),
     });
-  } catch {
-    return NextResponse.json({ error: 'Could not reach the CRM. Is the SSH tunnel to RackNerd up?' }, { status: 502 });
+  } catch (e) {
+    const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    return localFallback(
+      timedOut
+        ? 'Twenty CRM took longer than 20s to answer.'
+        : 'Twenty CRM is not reachable from here.'
+    );
   }
 
   if (!upstream.ok) {
-    const text = await upstream.text().catch(() => '');
-    return NextResponse.json({ error: `CRM request failed: ${upstream.status} ${text.slice(0, 200)}` }, { status: 502 });
+    return localFallback(`Twenty CRM answered ${upstream.status}.`);
   }
 
   const json = await upstream.json();
@@ -71,9 +117,11 @@ export async function GET(req: NextRequest) {
     supplierGrade: fieldValue(c.supplierGrade),
     pipelineStage: fieldValue(c.pipelineStage) || 'UNGRADED',
     gradeScore: c.gradeScore ?? null,
+    persona: 'materials_supplier',
   }));
 
   return NextResponse.json({
+    source: 'crm',
     companies,
     pageInfo: json?.pageInfo ?? { hasNextPage: false, endCursor: null },
   });

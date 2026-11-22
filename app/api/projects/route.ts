@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const dbUser = await getDbUser(req);
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (dbUser.role !== 'builder') {
+  if (!dbUser.is_admin && dbUser.role !== 'builder') {
     return NextResponse.json({ error: 'Only builders can create projects' }, { status: 403 });
   }
 

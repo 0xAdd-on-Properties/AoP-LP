@@ -1,23 +1,77 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stackServerApp } from '@/lib/stack-server';
 import { getDbUser } from '@/lib/db-user';
+import { TRADE_VALUES, SERVICE_CITIES } from '@/lib/service-options';
 import { neon } from '@neondatabase/serverless';
 
 const VALID_ROLES = [
   'general_user',
   'investor',
   'dealer_broker',
+  'property_owner',
   'builder',
   'materials_supplier',
   'service_provider',
 ] as const;
 
-export async function GET(req: NextRequest, { params }: { params: { action: string } }) {
-  if (params.action !== 'me') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+const PROVIDER_ROLES = ['service_provider', 'builder'];
 
+function cleanList(value: unknown, allowed: readonly string[] | null, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const out = value.filter((v): v is string => typeof v === 'string' && (!allowed || allowed.includes(v)));
+  return Array.from(new Set(out)).slice(0, max);
+}
+
+function cleanText(value: unknown, max: number): string | null {
+  if (typeof value !== 'string') return null;
+  const t = value.trim();
+  return t ? t.slice(0, max) : null;
+}
+
+function cleanInt(value: unknown, max: number): number | null {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : null;
+}
+
+export async function GET(req: NextRequest, { params }: { params: { action: string } }) {
   const dbUser = await getDbUser(req);
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json({ role: dbUser.role, is_admin: dbUser.is_admin });
+
+  if (params.action === 'me') {
+    return NextResponse.json({ role: dbUser.role, is_admin: dbUser.is_admin });
+  }
+
+  if (params.action === 'provider-profile') {
+    if (!dbUser.is_admin && (!dbUser.role || !PROVIDER_ROLES.includes(dbUser.role))) {
+      return NextResponse.json({ error: 'Only service providers and builders have a provider profile' }, { status: 403 });
+    }
+    const neonSql = neon(process.env.DATABASE_URL!);
+    const rows = await neonSql`
+      SELECT p.business_name, p.trades, p.cities, p.whatsapp, p.rate_note, p.experience_years,
+             p.crew_size, p.about, p.verified, u.phone
+      FROM users u
+      LEFT JOIN service_provider_profiles p ON p.user_id = u.id
+      WHERE u.id = ${dbUser.id}
+    `;
+    const r = rows[0] ?? {};
+    return NextResponse.json({
+      profile: {
+        business_name: r.business_name ?? '',
+        trades: r.trades ?? [],
+        cities: r.cities ?? [],
+        phone: r.phone ?? '',
+        whatsapp: r.whatsapp ?? '',
+        rate_note: r.rate_note ?? '',
+        experience_years: r.experience_years ?? null,
+        crew_size: r.crew_size ?? null,
+        about: r.about ?? '',
+        verified: r.verified ?? false,
+        exists: r.business_name !== undefined && (r.trades?.length ?? 0) > 0,
+      },
+    });
+  }
+
+  return NextResponse.json({ error: 'Not found' }, { status: 404 });
 }
 
 export async function POST(req: NextRequest, { params }: { params: { action: string } }) {
@@ -51,6 +105,49 @@ export async function POST(req: NextRequest, { params }: { params: { action: str
       WHERE stack_user_id = ${user.id}
     `;
     return NextResponse.json({ ok: true, role });
+  }
+
+  if (params.action === 'provider-profile') {
+    const dbUser = await getDbUser(req);
+    if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!dbUser.is_admin && (!dbUser.role || !PROVIDER_ROLES.includes(dbUser.role))) {
+      return NextResponse.json({ error: 'Only service providers and builders have a provider profile' }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body) return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
+
+    const trades = cleanList(body.trades, TRADE_VALUES, 20);
+    const cities = cleanList(body.cities, SERVICE_CITIES, 30);
+    if (trades.length === 0) {
+      return NextResponse.json({ error: 'Pick at least one trade you work in' }, { status: 400 });
+    }
+    if (cities.length === 0) {
+      return NextResponse.json({ error: 'Pick at least one city you cover' }, { status: 400 });
+    }
+
+    const businessName = cleanText(body.business_name, 120);
+    const phone = cleanText(body.phone, 20);
+    await sql`
+      INSERT INTO service_provider_profiles
+        (user_id, business_name, trades, cities, whatsapp, rate_note, experience_years, crew_size, about)
+      VALUES
+        (${dbUser.id}, ${businessName}, ${trades}, ${cities}, ${cleanText(body.whatsapp, 20)},
+         ${cleanText(body.rate_note, 200)}, ${cleanInt(body.experience_years, 70)},
+         ${cleanInt(body.crew_size, 5000)}, ${cleanText(body.about, 1000)})
+      ON CONFLICT (user_id) DO UPDATE SET
+        business_name = EXCLUDED.business_name, trades = EXCLUDED.trades, cities = EXCLUDED.cities,
+        whatsapp = EXCLUDED.whatsapp, rate_note = EXCLUDED.rate_note,
+        experience_years = EXCLUDED.experience_years, crew_size = EXCLUDED.crew_size,
+        about = EXCLUDED.about, updated_at = NOW()
+    `;
+    // Mirror contact details onto the users row so accepted quotes can reveal them.
+    await sql`
+      UPDATE users SET phone = COALESCE(${phone}, phone), company_name = COALESCE(${businessName}, company_name),
+             updated_at = NOW()
+      WHERE id = ${dbUser.id}
+    `;
+    return NextResponse.json({ ok: true });
   }
 
   return NextResponse.json({ error: 'Not found' }, { status: 404 });

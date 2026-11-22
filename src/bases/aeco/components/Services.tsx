@@ -274,6 +274,9 @@ const Services = () => {
           <a href="/get-a-quote" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm text-center">
             Get started today
           </a>
+          <a href="/services" className="border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm text-center">
+            Hire skilled trades
+          </a>
           <a href="/get-a-quote" className="border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm text-center">
             Schedule consultation
           </a>

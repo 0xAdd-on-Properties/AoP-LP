@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDbUser, sql } from '@/lib/db-user';
 
-const LISTER_ROLES = ['dealer_broker', 'builder'];
+const LISTER_ROLES = ['dealer_broker', 'property_owner', 'builder'];
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const dbUser = await getDbUser(req);
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (!dbUser.role || !LISTER_ROLES.includes(dbUser.role)) {
+  if (!dbUser.is_admin && (!dbUser.role || !LISTER_ROLES.includes(dbUser.role))) {
     return NextResponse.json({ error: 'Only dealers/brokers and builders can list properties' }, { status: 403 });
   }
 

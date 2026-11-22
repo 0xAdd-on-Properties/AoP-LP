@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const dbUser = await getDbUser(req);
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  if (!dbUser.role || !SUPPLIER_ROLES.includes(dbUser.role)) {
+  if (!dbUser.is_admin && (!dbUser.role || !SUPPLIER_ROLES.includes(dbUser.role))) {
     return NextResponse.json({ error: 'Only materials suppliers can list SKUs' }, { status: 403 });
   }
 

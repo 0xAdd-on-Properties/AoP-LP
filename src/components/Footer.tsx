@@ -23,6 +23,7 @@ const Footer = () => {
       "Virtual Tours",
       "Top Builders",
       "Top Architects",
+      "Hire Skilled Trades",
       "Mortgage Financing"
     ],
     "Marketplace": [
@@ -47,7 +48,7 @@ const Footer = () => {
       "About Us",
       "Our Vision",
       "Careers",
-      "Partner With Us",
+      "Join as a Provider",
       "Research & Development",
       "Sustainability Report"
     ]
@@ -56,6 +57,8 @@ const Footer = () => {
   const linkHrefs: Record<string, string> = {
     "Top Builders": "/aop",
     "Top Architects": "/architects",
+    "Hire Skilled Trades": "/services",
+    "Join as a Provider": "/signup",
     "Mortgage Financing": "/mortgage-financing",
     "Buy Properties": "/buy",
     "Rent Properties": "/rent",

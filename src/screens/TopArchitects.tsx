@@ -1,40 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { MapPin, Star, Send } from 'lucide-react';
+import Link from 'next/link';
+import { Send, ArrowRight } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
 import Footer from '../components/Footer';
-
-const architects = [
-  {
-    name: 'Studio Manduva',
-    city: 'Visakhapatnam',
-    specialty: 'Vastu-aligned residential design',
-    experience: '14 years',
-    image: 'https://images.pexels.com/photos/8960946/pexels-photo-8960946.jpeg?auto=compress&cs=tinysrgb&w=400',
-  },
-  {
-    name: 'Ananya Rao & Associates',
-    city: 'Hyderabad',
-    specialty: 'Sustainable apartment complexes',
-    experience: '11 years',
-    image: 'https://images.pexels.com/photos/8960995/pexels-photo-8960995.jpeg?auto=compress&cs=tinysrgb&w=400',
-  },
-  {
-    name: 'Terra Line Architects',
-    city: 'Vijayawada',
-    specialty: 'Earthship & natural building',
-    experience: '9 years',
-    image: 'https://images.pexels.com/photos/8278917/pexels-photo-8278917.jpeg?auto=compress&cs=tinysrgb&w=400',
-  },
-  {
-    name: 'Konda Design Collective',
-    city: 'Visakhapatnam',
-    specialty: 'Farmhouse & retreat architecture',
-    experience: '16 years',
-    image: 'https://images.pexels.com/photos/3831164/pexels-photo-3831164.jpeg?auto=compress&cs=tinysrgb&w=400',
-  },
-];
+import { SERVICE_CITIES } from '../../lib/service-options';
 
 export default function TopArchitects() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', message: '' });
@@ -75,29 +46,26 @@ export default function TopArchitects() {
           <p className="text-sm font-medium text-emerald-600 mb-3">Design Partners</p>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#1d1d1f] mb-4 tracking-tight">Top Architects</h1>
           <p className="text-lg text-[#6e6e73] leading-relaxed">
-            Vetted architecture studios across Andhra Pradesh, from Vastu-aligned residential design
-            to earthship and natural building specialists.
+            Architects for Vastu-aligned homes, plan approvals, and earthship and natural building across
+            Andhra Pradesh and Hyderabad.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {architects.map((a) => (
-            <div key={a.name} className="bg-white rounded-2xl border border-black/5 overflow-hidden">
-              <img src={a.image} alt={a.name} className="w-full h-36 object-cover" />
-              <div className="p-5">
-                <h3 className="font-semibold text-[#1d1d1f] mb-1">{a.name}</h3>
-                <div className="flex items-center text-[#86868b] text-sm mb-2">
-                  <MapPin className="w-3.5 h-3.5 mr-1 shrink-0" />
-                  {a.city}
-                </div>
-                <p className="text-sm text-[#6e6e73] leading-relaxed mb-3">{a.specialty}</p>
-                <div className="flex items-center text-sm text-[#1d1d1f]">
-                  <Star className="w-3.5 h-3.5 mr-1 text-yellow-400 fill-current shrink-0" />
-                  {a.experience} experience
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 mb-16">
+          <h2 className="text-xl font-bold text-[#1d1d1f] mb-2">We're onboarding architects now</h2>
+          <p className="text-[#6e6e73] leading-relaxed max-w-2xl mb-5">
+            We're building the network city by city, starting with Rajahmundry and Hyderabad. Each architect is checked for
+            Council of Architecture registration, the ability to handle municipal plan approvals, and completed residential
+            work before they're listed. Until then, tell us your project and we'll match you personally.
+          </p>
+          <div className="flex flex-wrap gap-2 mb-6">
+            {SERVICE_CITIES.map((c) => (
+              <span key={c} className="px-3 py-1.5 rounded-full text-sm bg-[#f5f5f7] text-[#1d1d1f]">{c}</span>
+            ))}
+          </div>
+          <Link href="/signup" className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+            Are you an architect? Join as a provider <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
         <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-black/5 p-6 sm:p-10">

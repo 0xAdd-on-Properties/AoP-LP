@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db-user';
 
-const VALID_LEAD_TYPES = ['architect_inquiry', 'mortgage_inquiry', 'ecozone_inquiry'];
+const VALID_LEAD_TYPES = ['architect_inquiry', 'mortgage_inquiry', 'ecozone_inquiry', 'trade_enquiry'];
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);

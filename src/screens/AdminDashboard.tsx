@@ -6,8 +6,19 @@ import { useRouter } from 'next/navigation';
 import { useStackApp, useUser } from '@hexclave/next';
 import { Check, Trash2, Plus, ShieldCheck, ExternalLink, Database } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
+import { PERSONAS, getViewAs, setViewAs, subscribeViewAs } from '../../lib/view-as';
+
+type PersonaStat = {
+  id: string;
+  label: string;
+  mapped: number;
+  verified: number;
+  onboarded: number;
+  in_connect: number;
+};
 
 type Stats = {
+  personas: PersonaStat[];
   totalUsers: number;
   usersByRole: { role: string; count: number }[];
   propertiesCount: number;
@@ -16,6 +27,23 @@ type Stats = {
   ordersByStatus: { status: string; count: number }[];
   quotationRequestsByStatus: { status: string; count: number }[];
   suppliersByScope: { scope: string; count: number; verified_count: number }[];
+  recentLeads: {
+    id: number;
+    lead_type: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    city: string | null;
+    message: string | null;
+    created_at: string;
+  }[];
+};
+
+const LEAD_LABEL: Record<string, string> = {
+  trade_enquiry: 'Trade enquiry',
+  architect_inquiry: 'Architect',
+  mortgage_inquiry: 'Mortgage',
+  ecozone_inquiry: 'Ecozone',
 };
 
 type Supplier = {
@@ -41,24 +69,17 @@ const SCOPE_LABEL: Record<Supplier['scope'], string> = {
 
 const SCOPES: Supplier['scope'][] = ['vizag', 'andhra', 'india', 'world'];
 
-const PERSONA_LINKS = [
-  { label: 'General User — browse properties', href: '/' },
-  { label: 'Dealer/Broker — list a property', href: '/dashboard/properties/new' },
-  { label: 'Dealer/Broker — my listings', href: '/dashboard/properties' },
-  { label: 'Builder — my projects', href: '/dashboard/projects' },
-  { label: 'Materials Supplier — add a SKU', href: '/dashboard/materials/new' },
-  { label: 'Materials Supplier — my SKUs', href: '/dashboard/materials' },
-  { label: 'Buyer — browse materials', href: '/materials' },
-  { label: 'Buyer — cart', href: '/cart' },
-  { label: 'Buyer — my orders', href: '/dashboard/orders' },
-  { label: 'Service Provider — my quote requests', href: '/dashboard/quotes' },
-  { label: 'General User — get a quote', href: '/get-a-quote' },
-];
-
 export default function AdminDashboard() {
   const router = useRouter();
   const app = useStackApp();
   const user = useUser({ or: 'return-null' });
+  const [viewAs, setViewAsState] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setViewAsState(getViewAs());
+    sync();
+    return subscribeViewAs(sync);
+  }, []);
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null);
@@ -235,6 +256,33 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {/* Recent leads */}
+        {stats && (
+          <div className="mb-10">
+            <h2 className="text-xl font-bold text-[#1d1d1f] mb-4">Recent leads</h2>
+            <div className="bg-white rounded-2xl border border-black/5 overflow-hidden">
+              {stats.recentLeads.length === 0 && (
+                <p className="text-[#86868b] text-sm p-6">No enquiries yet. They'll show up here as people use the forms.</p>
+              )}
+              {stats.recentLeads.map((l) => (
+                <div key={l.id} className="p-4 sm:p-5 border-b border-black/5 last:border-b-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      {LEAD_LABEL[l.lead_type] ?? l.lead_type}
+                    </span>
+                    <h4 className="font-semibold text-[#1d1d1f]">{l.name}</h4>
+                    <span className="text-xs text-[#86868b]">{new Date(l.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  </div>
+                  <p className="text-sm text-[#6e6e73]">
+                    {[l.city, l.phone, l.email].filter(Boolean).join(' · ') || 'No contact details'}
+                  </p>
+                  {l.message && <p className="text-sm text-[#86868b] mt-1">{l.message}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Supplier directory */}
         <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
           <h2 className="text-xl font-bold text-[#1d1d1f]">Supplier directory</h2>
@@ -324,14 +372,63 @@ export default function AdminDashboard() {
         )}
 
         {/* Persona quick-links */}
-        <h2 className="text-xl font-bold text-[#1d1d1f] mb-4">Test as a persona</h2>
+        <div className="flex items-end justify-between gap-3 mb-1">
+          <h2 className="text-xl font-bold text-[#1d1d1f]">View as a persona</h2>
+          {viewAs && (
+            <button onClick={() => setViewAs(null)} className="text-sm font-medium text-emerald-700 hover:text-emerald-800">
+              Exit persona view
+            </button>
+          )}
+        </div>
+        <p className="text-sm text-[#6e6e73] mb-4">
+          You keep full admin access in every persona, so you can list properties, post quotes, add SKUs and create projects from any of these.
+          Mapped = prospects in our directory, onboarded = signed-up users in that role, in connect = onboarded users with real activity
+          (SKUs, quotes, listings, requests or orders).
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {PERSONA_LINKS.map((p) => (
-            <Link key={p.href} href={p.href} className="flex items-center justify-between gap-2 bg-white rounded-xl border border-black/5 px-4 py-3 hover:bg-black/5 transition-colors min-w-0">
-              <span className="text-sm text-[#1d1d1f] truncate">{p.label}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#86868b] shrink-0" />
-            </Link>
-          ))}
+          {PERSONAS.map((p) => {
+            const active = viewAs === p.id;
+            const ps = stats?.personas?.find((x) => x.id === p.id);
+            return (
+              <div key={p.id} className={`bg-white rounded-2xl border px-4 py-4 min-w-0 ${active ? 'border-emerald-600' : 'border-black/5'}`}>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-sm font-semibold text-[#1d1d1f] truncate">{p.label}</span>
+                  <button
+                    onClick={() => { setViewAs(p.id); router.push(p.landing); }}
+                    className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${active ? 'bg-emerald-600 text-white' : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-black/10'}`}
+                  >
+                    {active ? 'Viewing' : 'Switch'}
+                  </button>
+                </div>
+                {ps && (
+                  <>
+                    <div className="grid grid-cols-3 gap-px bg-black/5 rounded-xl overflow-hidden border border-black/5 mb-2">
+                      {[
+                        { n: ps.mapped, l: 'Mapped' },
+                        { n: ps.onboarded, l: 'Onboarded' },
+                        { n: ps.in_connect, l: 'In connect' },
+                      ].map((m) => (
+                        <div key={m.l} className="bg-white py-2 text-center min-w-0">
+                          <p className="text-lg font-bold text-[#1d1d1f] leading-none">{m.n}</p>
+                          <p className="text-[10px] text-[#86868b] mt-1">{m.l}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[#86868b] mb-2 break-words">
+                      #{p.id} #mapped:{ps.mapped} #onboarded:{ps.onboarded} #connect:{ps.in_connect}
+                    </p>
+                  </>
+                )}
+                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                  {p.links.map((l) => (
+                    <Link key={l.href + l.label} href={l.href} onClick={() => setViewAs(p.id)} className="text-xs text-[#6e6e73] hover:text-emerald-700">
+                      {l.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </main>
     </div>

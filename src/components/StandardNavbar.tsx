@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, User, ChevronDown, Home, Leaf, Package, Box, Building, Wrench, Paintbrush, Calculator, FileText, Shield, Menu, X, ShoppingCart } from 'lucide-react';
 import { useUser, useStackApp } from '@hexclave/next';
+import { getViewAs, setViewAs, subscribeViewAs, personaLabel } from '../../lib/view-as';
 
 const StandardNavbar = () => {
   const [activeDropdown, setActiveDropdown] = useState<any>(null);
@@ -15,6 +16,13 @@ const StandardNavbar = () => {
   const user = useUser({ or: 'return-null' });
   const app = useStackApp();
   const [selfInfo, setSelfInfo] = useState<{ role: string | null; is_admin: boolean } | null>(null);
+  const [viewAs, setViewAsState] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sync = () => setViewAsState(getViewAs());
+    sync();
+    return subscribeViewAs(sync);
+  }, []);
 
   useEffect(() => {
     const uid = user?.id ?? null;
@@ -137,6 +145,12 @@ const StandardNavbar = () => {
               {navDropdown('ecoprops', 'EcoProps', Leaf, ecoPropsItems)}
               {navDropdown('markets', 'Markets', Package, marketplacesItems)}
               {navDropdown('3dprops', '3DProps', Box, threeDPropsItems)}
+              <Link
+                href="/services"
+                className="hidden lg:block text-sm font-medium text-[#1d1d1f]/70 hover:text-[#1d1d1f] transition-colors duration-200"
+              >
+                Services
+              </Link>
             </div>
           </div>
 
@@ -185,6 +199,19 @@ const StandardNavbar = () => {
               )}
             </div>
 
+            {selfInfo?.is_admin && viewAs && personaLabel(viewAs) && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
+                Viewing as {personaLabel(viewAs)}
+                <button
+                  onClick={() => setViewAs(null)}
+                  aria-label="Exit persona view"
+                  className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-emerald-100"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+
             <Link
               href="/cart"
               aria-label="Cart"
@@ -223,10 +250,15 @@ const StandardNavbar = () => {
                       <Link href="/dashboard/quotes" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
                         My Quote Requests
                       </Link>
-                      {(selfInfo?.role === 'service_provider' || selfInfo?.role === 'builder') && (
-                        <Link href="/dashboard/provider-quotes" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
-                          Find Jobs to Quote
-                        </Link>
+                      {(selfInfo?.is_admin || selfInfo?.role === 'service_provider' || selfInfo?.role === 'builder') && (
+                        <>
+                          <Link href="/dashboard/provider-quotes" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
+                            Find Jobs to Quote
+                          </Link>
+                          <Link href="/dashboard/provider-profile" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
+                            My Provider Profile
+                          </Link>
+                        </>
                       )}
                       {selfInfo?.is_admin && (
                         <Link href="/admin" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
@@ -288,6 +320,13 @@ const StandardNavbar = () => {
                 <span>{item.name}</span>
               </Link>
             ))}
+            <div className="mt-3 mb-1 px-3 text-xs font-medium text-[#86868b] uppercase tracking-wide">Services</div>
+            <Link href="/services" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
+              <span>Hire skilled trades</span>
+            </Link>
+            <Link href="/signup" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
+              <span>Join as a provider</span>
+            </Link>
             <div className="mt-3 pt-3 border-t border-black/5 flex gap-2 px-3">
               <Link href="/buy" className="flex-1 text-center py-2.5 rounded-full bg-black/5 hover:bg-black/10 text-[#1d1d1f] text-sm font-medium transition-colors" onClick={closeDropdowns}>Buy</Link>
               <Link href="/sell" className="flex-1 text-center py-2.5 rounded-full bg-black/5 hover:bg-black/10 text-[#1d1d1f] text-sm font-medium transition-colors" onClick={closeDropdowns}>Sell</Link>

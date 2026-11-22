@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStackApp } from '@hexclave/next';
-import { User, TrendingUp, Handshake, Building2, PackageSearch, HardHat } from 'lucide-react';
+import { User, TrendingUp, Handshake, Building2, PackageSearch, HardHat, Home } from 'lucide-react';
 
 const ROLES = [
   {
@@ -25,9 +25,15 @@ const ROLES = [
     icon: Handshake,
   },
   {
+    id: 'property_owner',
+    title: 'Property Owner',
+    description: 'List your own home, plot or rental, and post maintenance or renovation jobs',
+    icon: Home,
+  },
+  {
     id: 'builder',
     title: 'Builder / Construction Company',
-    description: 'List projects and units, manage inventory',
+    description: 'List projects with multiple units and manage inventory at scale',
     icon: Building2,
   },
   {
@@ -38,8 +44,8 @@ const ROLES = [
   },
   {
     id: 'service_provider',
-    title: 'Construction / Interior Services',
-    description: 'Quote on construction and interior design jobs',
+    title: 'Service Provider',
+    description: 'Quote on construction, architecture, interior, renovation and property maintenance jobs',
     icon: HardHat,
   },
 ] as const;
@@ -63,7 +69,14 @@ export default function Onboarding() {
         body: JSON.stringify({ role: selected }),
       });
       if (!res.ok) throw new Error('Failed to save role');
-      router.replace('/');
+      const landing: Record<string, string> = {
+        service_provider: '/dashboard/provider-profile',
+        builder: '/dashboard/projects',
+        property_owner: '/dashboard/properties',
+        dealer_broker: '/dashboard/properties',
+        materials_supplier: '/dashboard/materials',
+      };
+      router.replace(landing[selected] ?? '/');
     } catch {
       setError('Something went wrong. Please try again.');
       setSubmitting(false);

@@ -4,12 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStackApp } from '@hexclave/next';
 import StandardNavbar from '../components/StandardNavbar';
+import { SERVICE_TYPES, SERVICE_CITIES } from '../../lib/service-options';
 
-const SERVICE_TYPES = [
-  { value: 'construction', label: 'Construction' },
-  { value: 'interior_design', label: 'Interior Design' },
-  { value: 'renovation', label: 'Renovation' },
-];
+const OTHER_CITY = '__other__';
 
 export default function QuotationRequestForm() {
   const router = useRouter();
@@ -25,8 +22,14 @@ export default function QuotationRequestForm() {
     city: 'Visakhapatnam',
     locality: '',
   });
+  const [cityChoice, setCityChoice] = useState<string>('Visakhapatnam');
 
   const update = (field: string, value: string) => setForm((prev) => ({ ...prev, [field]: value }));
+
+  const chooseCity = (value: string) => {
+    setCityChoice(value);
+    update('city', value === OTHER_CITY ? '' : value);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,8 +67,10 @@ export default function QuotationRequestForm() {
       <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-32 pb-16">
         <h1 className="text-3xl font-bold text-[#1d1d1f] mb-2">Get a Quote</h1>
         <p className="text-[#6e6e73] mb-8">
-          Tell us about your construction or interior design project — verified builders and service
-          providers will respond with quotes.
+          Tell us about your construction, architecture, interior, renovation or property
+          maintenance job — verified builders and service providers will respond with quotes.
+          Just need a quick mason, plumber or electrician?{' '}
+          <a href="/services" className="text-emerald-600 font-medium hover:underline">Browse skilled trades</a>.
         </p>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-black/5 p-6 space-y-5">
@@ -128,11 +133,25 @@ export default function QuotationRequestForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="min-w-0">
               <label className={labelClass}>City</label>
-              <input
-                value={form.city}
-                onChange={(e) => update('city', e.target.value)}
+              <select
+                value={cityChoice}
+                onChange={(e) => chooseCity(e.target.value)}
                 className={inputClass}
-              />
+              >
+                {SERVICE_CITIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+                <option value={OTHER_CITY}>Other…</option>
+              </select>
+              {cityChoice === OTHER_CITY && (
+                <input
+                  required
+                  value={form.city}
+                  onChange={(e) => update('city', e.target.value)}
+                  className={`${inputClass} mt-2`}
+                  placeholder="Enter your city"
+                />
+              )}
             </div>
             <div className="min-w-0">
               <label className={labelClass}>Locality</label>
