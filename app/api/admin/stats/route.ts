@@ -26,11 +26,10 @@ export async function GET(req: NextRequest) {
   const [mappedRows, funnelRows] = await Promise.all([
     sql`
       SELECT
-        CASE WHEN category IN ('Architects', 'Property Maintenance & Facility Management', 'Civil Contractors', 'Labour & Manpower Contractors')
-             THEN 'service_provider' ELSE 'materials_supplier' END AS persona,
+        CASE WHEN persona = 'supplier' THEN 'materials_supplier' ELSE 'service_provider' END AS persona,
         COUNT(*)::int AS mapped,
-        COUNT(*) FILTER (WHERE verified)::int AS verified
-      FROM supplier_directory GROUP BY 1`,
+        COUNT(*) FILTER (WHERE listed OR stage IN ('VERIFIED', 'ONBOARDED'))::int AS verified
+      FROM crm_companies GROUP BY 1`,
     sql`
       SELECT u.role::text AS role, COUNT(*)::int AS onboarded,
         COUNT(*) FILTER (WHERE

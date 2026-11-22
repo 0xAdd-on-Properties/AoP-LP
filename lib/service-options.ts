@@ -63,4 +63,8 @@ export const SERVICE_CITIES = [
   'Amaravati',
   'Chittoor',
   'Hyderabad',
+  'Warangal',
+  'Karimnagar',
+  'Nizamabad',
+  'Khammam',
 ] as const;
