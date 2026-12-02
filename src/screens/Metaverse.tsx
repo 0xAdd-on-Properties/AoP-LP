@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import PreviewBanner from '../components/PreviewBanner';
 import { Gamepad2, Headphones, Users, Globe, Zap, Eye, Building, Map, Settings, Play } from 'lucide-react';
 
 const Metaverse = () => {
@@ -15,7 +16,7 @@ const Metaverse = () => {
       thumbnail: "https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&w=800",
       users: "2.4k",
       properties: 156,
-      status: "Live",
+      status: "Planned",
       features: ["VR Compatible", "Social Interaction", "Property Tours", "Virtual Events"],
       landSize: "10km x 10km",
       theme: "Coastal Sustainability"
@@ -27,7 +28,7 @@ const Metaverse = () => {
       thumbnail: "https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=800",
       users: "1.8k",
       properties: 89,
-      status: "Beta",
+      status: "Planned",
       features: ["Meditation Spaces", "Sacred Geometry", "Vastu Consulting", "Energy Healing"],
       landSize: "5km x 5km",
       theme: "Spiritual Harmony"
@@ -39,7 +40,7 @@ const Metaverse = () => {
       thumbnail: "https://images.pexels.com/photos/2121121/pexels-photo-2121121.jpeg?auto=compress&cs=tinysrgb&w=800",
       users: "3.1k",
       properties: 234,
-      status: "Live",
+      status: "Planned",
       features: ["AI Integration", "Smart Contracts", "IoT Simulation", "Tech Demos"],
       landSize: "15km x 15km",
       theme: "Future Technology"
@@ -125,6 +126,7 @@ const Metaverse = () => {
 
   return (
     <div className="bg-white">
+      <PreviewBanner feature="The metaverse experience" />
       {/* Hero */}
       <section className="relative bg-[#f5f5f7] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
@@ -138,7 +140,7 @@ const Metaverse = () => {
               sustainable properties in photorealistic 3D environments.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: Enter metaverse" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
                 <Gamepad2 className="w-4 h-4" />
                 Enter metaverse
               </button>
@@ -200,7 +202,7 @@ const Metaverse = () => {
                   />
                   <div className="absolute top-4 left-4 flex gap-2">
                     <span className={`text-xs font-medium px-3 py-1 rounded-full ${
-                      world.status === 'Live' ? 'bg-emerald-600 text-white' :
+                      world.status === 'Planned' ? 'bg-emerald-600 text-white' :
                       world.status === 'Beta' ? 'bg-white/90 text-[#1d1d1f]' : 'bg-white/90 text-[#1d1d1f]'
                     }`}>
                       {world.status}
@@ -333,7 +335,7 @@ const Metaverse = () => {
                   <Settings className="w-4 h-4" />
                   Customize
                 </button>
-                <button className="flex-1 border border-black/10 hover:bg-black/5 px-4 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                <button type="button" data-enquire="Join the waitlist: Save avatar" className="flex-1 border border-black/10 hover:bg-black/5 px-4 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                   Save avatar
                 </button>
               </div>
@@ -380,7 +382,7 @@ const Metaverse = () => {
                   </div>
                 </div>
 
-                <button className="w-full bg-[#1d1d1f] hover:bg-black px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
+                <button type="button" data-enquire="Join the waitlist: Join event" className="w-full bg-[#1d1d1f] hover:bg-black px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
                   Join event
                 </button>
               </div>
@@ -445,15 +447,15 @@ const Metaverse = () => {
                     <div className="min-w-0">
                       <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Quick actions</h4>
                       <div className="space-y-2">
-                        <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
+                        <button type="button" data-enquire="Join the waitlist: Browse properties" className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
                           <Building className="w-4 h-4" />
                           Browse properties
                         </button>
-                        <button className="w-full border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
+                        <button type="button" data-enquire="Join the waitlist: Find friends" className="w-full border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
                           <Users className="w-4 h-4" />
                           Find friends
                         </button>
-                        <button className="w-full border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
+                        <button type="button" data-enquire="Join the waitlist: Take tour" className="w-full border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
                           <Eye className="w-4 h-4" />
                           Take tour
                         </button>
@@ -478,7 +480,7 @@ const Metaverse = () => {
               </div>
 
               <div className="text-center">
-                <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
+                <button type="button" data-enquire="Join the waitlist: Enter virtual world" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
                   <Gamepad2 className="w-4 h-4" />
                   Enter virtual world
                 </button>
@@ -501,11 +503,11 @@ const Metaverse = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Start your journey" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
               <Gamepad2 className="w-4 h-4" />
               Start your journey
             </button>
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Get VR headset" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
               <Headphones className="w-4 h-4" />
               Get VR headset
             </button>

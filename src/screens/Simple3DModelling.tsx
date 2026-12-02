@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import PreviewBanner from '../components/PreviewBanner';
 import { Box, Upload, Download, Rotate3D, ZoomIn, Grid, Move, Eye, Share2, Save } from 'lucide-react';
 
 const Simple3DModelling = () => {
@@ -58,6 +59,7 @@ const Simple3DModelling = () => {
 
   return (
     <div className="bg-white">
+      <PreviewBanner feature="3D modelling studio" />
       {/* Hero */}
       <section className="relative bg-[#f5f5f7] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
@@ -71,11 +73,11 @@ const Simple3DModelling = () => {
               interface. No technical expertise required.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: Start new project" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
                 <Upload className="w-4 h-4" />
                 Start new project
               </button>
-              <button className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: Browse templates" className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
                 <Box className="w-4 h-4" />
                 Browse templates
               </button>
@@ -130,15 +132,15 @@ const Simple3DModelling = () => {
                 <div className="h-px bg-black/10 my-5"></div>
 
                 <div className="space-y-2">
-                  <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2.5 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
+                  <button type="button" data-enquire="Join the waitlist: Save project" className="w-full bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2.5 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
                     <Save className="w-4 h-4" />
                     Save project
                   </button>
-                  <button className="w-full border border-black/10 hover:bg-black/5 px-3.5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
+                  <button type="button" data-enquire="Join the waitlist: Export model" className="w-full border border-black/10 hover:bg-black/5 px-3.5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
                     <Download className="w-4 h-4" />
                     Export model
                   </button>
-                  <button className="w-full border border-black/10 hover:bg-black/5 px-3.5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
+                  <button type="button" data-enquire="Join the waitlist: Share design" className="w-full border border-black/10 hover:bg-black/5 px-3.5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
                     <Share2 className="w-4 h-4" />
                     Share design
                   </button>
@@ -245,7 +247,7 @@ const Simple3DModelling = () => {
                     </div>
                   </div>
 
-                  <button className="w-full border border-black/10 hover:bg-black/5 text-[#1d1d1f] text-sm font-medium rounded-full py-2 transition-colors">
+                  <button type="button" data-enquire="Join the waitlist: Use template" className="w-full border border-black/10 hover:bg-black/5 text-[#1d1d1f] text-sm font-medium rounded-full py-2 transition-colors">
                     Use template
                   </button>
                 </div>

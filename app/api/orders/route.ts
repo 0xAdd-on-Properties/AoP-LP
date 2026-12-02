@@ -5,13 +5,46 @@ export async function GET(req: NextRequest) {
   const dbUser = await getDbUser(req);
   if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  // Supplier view: orders that contain this supplier's SKUs (admins see every order), with the
+  // buyer's delivery details so the order can actually be fulfilled.
+  if (new URL(req.url).searchParams.get('as') === 'supplier') {
+    if (!dbUser.is_admin && dbUser.role !== 'materials_supplier') {
+      return NextResponse.json({ error: 'Only suppliers can view orders to fulfil' }, { status: 403 });
+    }
+    const allItems = await sql`
+      SELECT oi.order_id, oi.id, oi.sku_id, oi.quantity, oi.price_at_purchase, s.name AS sku_name, s.supplier_id
+      FROM order_items oi JOIN skus s ON s.id = oi.sku_id
+      WHERE oi.order_id IN (
+        SELECT oi2.order_id FROM order_items oi2 JOIN skus s2 ON s2.id = oi2.sku_id
+        WHERE ${dbUser.is_admin} OR s2.supplier_id = ${dbUser.id}
+      )`;
+    const ids = Array.from(new Set(allItems.map((i) => i.order_id)));
+    const rows = ids.length
+      ? await sql`
+          SELECT o.*, COALESCE(u.display_name, split_part(u.email, '@', 1)) AS buyer_name, u.phone AS buyer_phone
+          FROM orders o JOIN users u ON u.id = o.buyer_id
+          WHERE o.id = ANY(${ids}::bigint[]) ORDER BY o.created_at DESC`
+      : [];
+    const supplierOrders = rows.map((o) => {
+      const items = allItems.filter((i) => i.order_id === o.id);
+      return {
+        ...o,
+        order_items: dbUser.is_admin ? items : items.filter((i) => i.supplier_id === dbUser.id),
+        // Only a single-supplier order can be updated by that supplier; mixed orders go through an admin.
+        can_update: dbUser.is_admin || items.every((i) => i.supplier_id === dbUser.id),
+      };
+    });
+    return NextResponse.json({ orders: supplierOrders });
+  }
+
   const orders = await sql`
     SELECT * FROM orders WHERE buyer_id = ${dbUser.id} ORDER BY created_at DESC
   `;
 
   const items = await sql`
-    SELECT oi.* FROM order_items oi
+    SELECT oi.*, s.name AS sku_name FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
+    JOIN skus s ON s.id = oi.sku_id
     WHERE o.buyer_id = ${dbUser.id}
   `;
 

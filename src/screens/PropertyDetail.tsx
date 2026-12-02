@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Heart, Share2, MapPin, Bed, Bath, Square, Mail, Home, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
+import { ArrowLeft, Share2, MapPin, Bed, Bath, Square, Mail, Home, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
 import Footer from '../components/Footer';
 
@@ -81,7 +81,7 @@ const PropertyDetail = () => {
   const [property, setProperty] = useState<Property | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [isFavorited, setIsFavorited] = useState(false);
+  const [isFavorited, setIsFavorited] = useState(false); // "link copied" flash
 
   useEffect(() => {
     if (!id) return;
@@ -234,15 +234,25 @@ const PropertyDetail = () => {
                   </div>
                   <div className="flex space-x-2 shrink-0">
                     <button
-                      onClick={() => setIsFavorited(!isFavorited)}
-                      className={`p-2 rounded-full transition-colors ${
-                        isFavorited ? 'text-red-500 bg-red-50' : 'text-[#86868b] hover:text-red-500 hover:bg-red-50'
-                      }`}
+                      onClick={async () => {
+                        const url = window.location.href;
+                        try {
+                          if (navigator.share) {
+                            await navigator.share({ title: property.title, url });
+                          } else {
+                            await navigator.clipboard.writeText(url);
+                            setIsFavorited(true); // reused as the "link copied" flag
+                            setTimeout(() => setIsFavorited(false), 2000);
+                          }
+                        } catch {
+                          // user cancelled the share sheet
+                        }
+                      }}
+                      aria-label="Share this listing"
+                      className="p-2 rounded-full text-[#86868b] hover:text-[#1d1d1f] hover:bg-black/5 transition-colors flex items-center gap-1.5"
                     >
-                      <Heart className={`w-6 h-6 ${isFavorited ? 'fill-current' : ''}`} />
-                    </button>
-                    <button className="p-2 rounded-full text-[#86868b] hover:text-[#1d1d1f] hover:bg-black/5 transition-colors">
                       <Share2 className="w-6 h-6" />
+                      {isFavorited && <span className="text-xs font-medium text-emerald-700">Link copied</span>}
                     </button>
                   </div>
                 </div>

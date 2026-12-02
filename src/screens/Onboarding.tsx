@@ -75,6 +75,8 @@ export default function Onboarding() {
         property_owner: '/dashboard/properties',
         dealer_broker: '/dashboard/properties',
         materials_supplier: '/dashboard/materials',
+        investor: '/buy',
+        general_user: '/buy',
       };
       router.replace(landing[selected] ?? '/');
     } catch {

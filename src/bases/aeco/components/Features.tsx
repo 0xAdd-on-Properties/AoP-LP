@@ -363,10 +363,10 @@ const Features = () => {
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                    <button type="button" data-enquire="Get Started" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                       Get Started
                     </button>
-                    <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                    <button type="button" data-enquire="Schedule Consultation" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                       Schedule Consultation
                     </button>
                   </div>
@@ -378,7 +378,7 @@ const Features = () => {
 
         {/* Bottom CTA */}
         <div className="mt-12 sm:mt-16">
-          <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+          <button type="button" data-go="/sustainable-technologies-marketplace" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
             Explore all technologies
           </button>
         </div>

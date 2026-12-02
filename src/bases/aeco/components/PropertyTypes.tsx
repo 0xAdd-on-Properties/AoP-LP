@@ -140,7 +140,7 @@ const PropertyTypes = () => {
                 </div>
 
                 <div className="flex gap-3">
-                  <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Virtual Tour" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
                     Virtual Tour
                   </button>
                   <button
@@ -276,13 +276,13 @@ const PropertyTypes = () => {
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3 mt-8">
-                    <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                    <button type="button" data-enquire="Schedule Site Visit" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                       Schedule Site Visit
                     </button>
-                    <button className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                    <button type="button" data-enquire="Virtual Tour" className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                       Virtual Tour
                     </button>
-                    <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                    <button type="button" data-enquire="Get Brochure" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                       Get Brochure
                     </button>
                   </div>
@@ -294,7 +294,7 @@ const PropertyTypes = () => {
 
         {/* View All */}
         <div className="mt-12 sm:mt-16">
-          <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
+          <button type="button" data-go="/buy" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
             <span>View all properties</span>
             <ArrowRight className="w-4 h-4" />
           </button>

@@ -219,7 +219,7 @@ const PropertyMarketplace = () => {
                     className="w-full p-2.5 sm:p-3 bg-[#f5f5f7] border border-black/5 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-[#1d1d1f] placeholder-[#6e6e73] text-sm sm:text-base"
                   />
                 </div>
-                <button className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold transition-colors flex items-center justify-center text-sm sm:text-base">
+                <button type="button" data-go="/buy" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold transition-colors flex items-center justify-center text-sm sm:text-base">
                   <Search className="w-4 sm:w-5 h-4 sm:h-5 mr-1 sm:mr-2" />
                   Search
                 </button>
@@ -243,7 +243,7 @@ const PropertyMarketplace = () => {
 
             {/* CTA Buttons */}
             <div className="mt-8 flex flex-col lg:flex-row gap-4 justify-center items-center">
-              <button className="bg-white border border-black/5 shadow-sm text-[#1d1d1f] px-4 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold hover:border-emerald-600/30 transition-colors text-sm sm:text-base">
+              <button type="button" data-go="/sell" className="bg-white border border-black/5 shadow-sm text-[#1d1d1f] px-4 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold hover:border-emerald-600/30 transition-colors text-sm sm:text-base">
                 Are you a Property Owner?
               </button>
               <div className="max-w-2xl w-full text-center bg-white border border-black/5 rounded-2xl p-5 sm:p-6">
@@ -252,7 +252,7 @@ const PropertyMarketplace = () => {
                   Digitize or tokenize your properties with ease. Experience AR/VR virtual tours, blockchain tokenization, and metaverse integration.
                   Transform properties into digital assets with fractional ownership and NFT-based deeds.
                 </p>
-                <button className="text-emerald-600 font-medium hover:text-emerald-700 transition-colors text-xs sm:text-sm">
+                <button type="button" data-enquire="Tell me more" className="text-emerald-600 font-medium hover:text-emerald-700 transition-colors text-xs sm:text-sm">
                   Learn More
                 </button>
               </div>
@@ -403,7 +403,7 @@ const PropertyMarketplace = () => {
                   </div>
                   <p className="text-sm text-[#6e6e73] mb-6">75% Sold</p>
 
-                  <button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-full font-semibold transition-colors">
+                  <button type="button" data-enquire="Contact Developer" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-full font-semibold transition-colors">
                     Contact Developer
                   </button>
                 </div>
@@ -443,7 +443,7 @@ const PropertyMarketplace = () => {
                     </div>
                     <div className="text-lg font-bold text-emerald-600 mb-3">{project.price}</div>
                     <p className="text-[#6e6e73] text-sm mb-4">{project.type}</p>
-                    <button className="w-full bg-[#1d1d1f] hover:bg-black text-white py-2.5 rounded-full font-semibold transition-colors">
+                    <button type="button" data-go="/buy" className="w-full bg-[#1d1d1f] hover:bg-black text-white py-2.5 rounded-full font-semibold transition-colors">
                       View Project
                     </button>
                   </div>
@@ -480,7 +480,7 @@ const PropertyMarketplace = () => {
                     <h3 className="font-semibold text-[#1d1d1f] mb-1 text-sm">{property.title}</h3>
                     <p className="text-[#6e6e73] text-sm mb-2">{property.type}</p>
                     <div className="text-base font-bold text-[#1d1d1f] mb-3">{property.price}</div>
-                    <button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-full text-sm font-semibold transition-colors">
+                    <button type="button" data-enquire="Contact" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-full text-sm font-semibold transition-colors">
                       Contact
                     </button>
                   </div>
@@ -786,8 +786,8 @@ const PropertyMarketplace = () => {
               <div>
                 <h3 className="font-semibold text-[#1d1d1f] mb-4">City Collections</h3>
                 <div className="space-y-2">
-                  {['Luxury Homes', 'Affordable Housing', 'Commercial Spaces', 'Plots', 'Rental Properties'].map((collection) => (
-                    <a key={collection} href="#" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
+                  {([['Luxury Homes', '/buy?type=villa'], ['Affordable Housing', '/buy?type=apartment'], ['Commercial Spaces', '/buy?type=commercial'], ['Plots', '/buy?type=plot'], ['Rental Properties', '/rent']] as const).map(([collection, to]) => (
+                    <a key={collection} href={to} className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
                       {collection}
                     </a>
                   ))}
@@ -797,10 +797,10 @@ const PropertyMarketplace = () => {
               <div>
                 <h3 className="font-semibold text-[#1d1d1f] mb-4">Builder Search</h3>
                 <div className="space-y-2">
-                  <a href="#" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">Top Builders</a>
+                  <Link href="/builders" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">Top Builders</Link>
                   <Link href="/architects" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">Top Architects</Link>
                   {['New Projects', 'Under Construction', 'Ready to Move', 'RERA Approved'].map((builder) => (
-                    <a key={builder} href="#" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
+                    <a key={builder} href="/builders" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
                       {builder}
                     </a>
                   ))}
@@ -811,7 +811,7 @@ const PropertyMarketplace = () => {
                 <h3 className="font-semibold text-[#1d1d1f] mb-4">Property Types</h3>
                 <div className="space-y-2">
                   {['Apartments', 'Villas', 'Houses', 'Plots', 'Commercial'].map((type) => (
-                    <a key={type} href="#" className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
+                    <a key={type} href={`/buy?type=${({ Apartments: 'apartment', Villas: 'villa', Houses: 'house', Plots: 'plot', Commercial: 'commercial' } as Record<string, string>)[type]}`} className="block text-[#6e6e73] hover:text-emerald-600 text-sm transition-colors">
                       {type}
                     </a>
                   ))}
@@ -897,10 +897,10 @@ const PropertyMarketplace = () => {
                   >
                     View Property
                   </button>
-                  <button className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-semibold text-white transition-colors">
+                  <button type="button" data-enquire="Virtual Tour" className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-semibold text-white transition-colors">
                     Virtual Tour
                   </button>
-                  <button className="flex-1 bg-[#f5f5f7] hover:bg-black/10 border border-black/5 px-6 py-3 rounded-full font-semibold text-[#1d1d1f] transition-colors">
+                  <button type="button" data-enquire="Get Brochure" className="flex-1 bg-[#f5f5f7] hover:bg-black/10 border border-black/5 px-6 py-3 rounded-full font-semibold text-[#1d1d1f] transition-colors">
                     Get Brochure
                   </button>
                 </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import PreviewBanner from '../components/PreviewBanner';
 import { Coins, Shield, TrendingUp, Users, Lock, Zap, Globe, BarChart3, Wallet } from 'lucide-react';
 
 const AssetTokenization = () => {
@@ -102,6 +103,7 @@ const AssetTokenization = () => {
 
   return (
     <div className="bg-white">
+      <PreviewBanner feature="Property tokenization" />
       {/* Hero */}
       <section className="relative bg-[#f5f5f7] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
@@ -115,10 +117,10 @@ const AssetTokenization = () => {
               Own fractions of premium eco-properties with complete transparency and security.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+              <button type="button" data-enquire="Join the waitlist: Start Investing" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                 Start Investing
               </button>
-              <button className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm">
+              <button type="button" data-enquire="Join the waitlist: Learn more" className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm">
                 Learn more
               </button>
             </div>
@@ -158,7 +160,7 @@ const AssetTokenization = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1d1d1f] tracking-tight">Tokenized properties</h2>
-            <button className="px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
+            <button type="button" data-enquire="Join the waitlist: View all properties" className="px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
               View all properties
             </button>
           </div>
@@ -242,7 +244,7 @@ const AssetTokenization = () => {
                     >
                       Invest now
                     </button>
-                    <button className="text-[#1d1d1f] hover:text-emerald-600 text-sm font-medium transition-colors whitespace-nowrap">
+                    <button type="button" data-enquire="Join the waitlist: Details" className="text-[#1d1d1f] hover:text-emerald-600 text-sm font-medium transition-colors whitespace-nowrap">
                       Details
                     </button>
                   </div>
@@ -348,11 +350,11 @@ const AssetTokenization = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
+                <button type="button" data-enquire="Join the waitlist: Connect wallet & invest" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-2">
                   <Wallet className="w-4 h-4" />
                   Connect wallet & invest
                 </button>
-                <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
+                <button type="button" data-enquire="Join the waitlist: View analytics" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm inline-flex items-center justify-center gap-2">
                   <BarChart3 className="w-4 h-4" />
                   View analytics
                 </button>
@@ -405,11 +407,11 @@ const AssetTokenization = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Browse properties" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
               <Coins className="w-4 h-4" />
               Browse properties
             </button>
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Learn about security" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
               <Shield className="w-4 h-4" />
               Learn about security
             </button>

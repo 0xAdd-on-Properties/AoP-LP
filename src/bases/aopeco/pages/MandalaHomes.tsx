@@ -246,7 +246,7 @@ const MandalaHomes = () => {
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1d1d1f] tracking-tight">
               {mandalaProperties.length} mandala properties available
             </h2>
-            <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
+            <button type="button" data-go="/buy" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
               <Filter className="w-4 h-4" />
               More Filters
             </button>
@@ -476,13 +476,13 @@ const MandalaHomes = () => {
                     </div>
 
                     <div className="space-y-3">
-                      <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                      <button type="button" data-enquire="Schedule Site Visit" className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                         Schedule Site Visit
                       </button>
-                      <button className="w-full bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                      <button type="button" data-enquire="Virtual Tour" className="w-full bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                         Virtual Tour
                       </button>
-                      <button className="w-full border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                      <button type="button" data-enquire="Get Financing" className="w-full border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                         Get Financing
                       </button>
                     </div>

@@ -87,7 +87,7 @@ export default function MyListings() {
                         : 'bg-black/5 text-[#6e6e73]'
                     }`}
                   >
-                    {p.status}
+                    {p.status === 'draft' ? 'Pending review' : p.status === 'inactive' ? 'Taken down' : p.status}
                   </span>
                 </div>
                 <div className="flex items-center text-[#86868b] text-sm mb-2">
@@ -99,13 +99,26 @@ export default function MyListings() {
                   <span className="text-lg font-bold text-[#1d1d1f]">₹{p.price}</span>
                   <span className="text-xs text-[#86868b] uppercase">{p.property_type} · {p.listing_type}</span>
                 </div>
-                <button
-                  onClick={() => handleDelete(p.id)}
-                  className="mt-3 flex items-center gap-1.5 text-sm text-red-600 hover:text-red-700"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Delete
-                </button>
+                {p.status === 'draft' && (
+                  <p className="mt-2 text-xs text-[#6e6e73]">Our team is reviewing this. It goes live as soon as it's approved.</p>
+                )}
+                <div className="mt-3 flex items-center gap-4">
+                  <Link href={`/dashboard/properties/${p.id}/edit`} className="text-sm font-medium text-emerald-700 hover:text-emerald-800">
+                    Edit
+                  </Link>
+                  {p.status === 'active' && (
+                    <Link href={`/property/${p.id}`} className="text-sm font-medium text-[#1d1d1f] hover:underline">
+                      View live
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => handleDelete(p.id)}
+                    className="flex items-center gap-1.5 text-sm text-red-600 hover:text-red-700"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>

@@ -309,7 +309,7 @@ const SmartApartments = () => {
               >
                 View Property
               </button>
-              <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+              <button type="button" data-enquire="Contact Agent" className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                 Contact Agent
               </button>
             </div>

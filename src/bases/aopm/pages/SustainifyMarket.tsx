@@ -113,7 +113,7 @@ const SustainifyMarket = () => {
                   className="w-full pl-10 pr-3 py-3 bg-[#f5f5f7] rounded-xl text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 text-sm"
                 />
               </div>
-              <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
+              <button type="button" data-go="/materials" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
                 Search
               </button>
             </div>
@@ -149,7 +149,7 @@ const SustainifyMarket = () => {
             <h2 className="text-xl sm:text-2xl font-bold text-[#1d1d1f]">
               {selectedCategory === 'all' ? 'Featured Products' : `${categories.find(c => c.id === selectedCategory)?.name}`}
             </h2>
-            <button className="border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full text-sm font-medium text-[#1d1d1f] transition-colors flex items-center gap-2 flex-shrink-0">
+            <button type="button" data-go="/materials" className="border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full text-sm font-medium text-[#1d1d1f] transition-colors flex items-center gap-2 flex-shrink-0">
               <Filter className="w-4 h-4" />
               <span className="hidden sm:inline">Filters</span>
             </button>
@@ -190,11 +190,11 @@ const SustainifyMarket = () => {
                   </div>
 
                   <div className="flex gap-2">
-                    <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full text-sm font-medium text-white transition-colors flex items-center justify-center gap-2">
+                    <button type="button" data-go="/materials" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full text-sm font-medium text-white transition-colors flex items-center justify-center gap-2">
                       <ShoppingCart className="w-3.5 h-3.5" />
                       <span>Add to Cart</span>
                     </button>
-                    <button className="border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full text-sm font-medium text-[#1d1d1f] transition-colors">
+                    <button type="button" data-enquire="Tell me more" className="border border-black/10 hover:bg-black/5 px-4 py-2 rounded-full text-sm font-medium text-[#1d1d1f] transition-colors">
                       Details
                     </button>
                   </div>

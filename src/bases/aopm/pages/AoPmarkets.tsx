@@ -171,7 +171,7 @@ const AoPmarkets = () => {
                   <option value="technologies">Technologies</option>
                 </select>
               </div>
-              <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
+              <button type="button" data-go="/materials" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
                 Search All
               </button>
             </div>
@@ -293,10 +293,10 @@ const AoPmarkets = () => {
               Join thousands of customers building sustainable futures across India
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+              <button type="button" data-go="/aopmarkets" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                 Browse All Marketplaces
               </button>
-              <button className="border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+              <button type="button" data-go="/signup" className="border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                 Become a Vendor
               </button>
             </div>
@@ -369,7 +369,7 @@ const AoPmarkets = () => {
                   >
                     Visit Marketplace
                   </button>
-                  <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                  <button type="button" data-enquire="Tell me more" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                     Learn More
                   </button>
                 </div>

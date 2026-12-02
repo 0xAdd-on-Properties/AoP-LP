@@ -166,7 +166,7 @@ const Careers = () => {
                   </ul>
                 </div>
 
-                <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm flex items-center justify-center space-x-2">
+                <button type="button" data-enquire="Apply Now" className="w-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm flex items-center justify-center space-x-2">
                   <span>Apply Now</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -226,10 +226,10 @@ const Careers = () => {
             your resume and tell us how you'd like to contribute to our mission.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+            <button type="button" data-enquire="Send Your Resume" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
               Send Your Resume
             </button>
-            <button className="border border-white/20 hover:bg-white/10 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+            <button type="button" data-go="/vision" className="border border-white/20 hover:bg-white/10 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
               Learn About Our Culture
             </button>
           </div>

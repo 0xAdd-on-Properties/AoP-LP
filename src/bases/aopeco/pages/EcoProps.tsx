@@ -195,7 +195,7 @@ const EcoProps = () => {
                       className="w-full pl-10 pr-3 py-3 bg-[#f5f5f7] rounded-xl text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-emerald-600/40 text-sm"
                     />
                   </div>
-                  <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
+                  <button type="button" data-go="/buy" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
                     Search
                   </button>
                 </div>
@@ -333,7 +333,7 @@ const EcoProps = () => {
               </h2>
               <p className="text-[#6e6e73]">Handpicked sustainable properties for conscious living</p>
             </div>
-            <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm w-fit">
+            <button type="button" data-go="/buy" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm w-fit">
               View All Properties
             </button>
           </div>
@@ -448,7 +448,7 @@ const EcoProps = () => {
                   <p className="text-sm text-[#6e6e73] mt-2">75% Sold</p>
                 </div>
 
-                <button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-full font-medium transition-colors text-sm">
+                <button type="button" data-go="/buy" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-full font-medium transition-colors text-sm">
                   View Project Details
                 </button>
               </div>
@@ -482,7 +482,7 @@ const EcoProps = () => {
                 <div className="p-5 sm:p-6">
                   <h3 className="text-base font-semibold text-[#1d1d1f] mb-2 truncate">{project.title}</h3>
                   <div className="text-lg font-bold text-emerald-600 mb-4">{project.price}</div>
-                  <button className="w-full border border-black/10 hover:bg-black/5 text-[#1d1d1f] py-2.5 rounded-full font-medium transition-colors text-sm">
+                  <button type="button" data-go="/buy" className="w-full border border-black/10 hover:bg-black/5 text-[#1d1d1f] py-2.5 rounded-full font-medium transition-colors text-sm">
                     View Project
                   </button>
                 </div>
@@ -517,7 +517,7 @@ const EcoProps = () => {
                 <div className="p-3 sm:p-4">
                   <h3 className="font-medium text-[#1d1d1f] mb-1 text-sm truncate">{property.title}</h3>
                   <div className="text-base font-bold text-emerald-600 mb-3">{property.price}</div>
-                  <button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-full text-xs font-medium transition-colors">
+                  <button type="button" data-enquire="Contact" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-full text-xs font-medium transition-colors">
                     Contact
                   </button>
                 </div>
@@ -611,7 +611,7 @@ const EcoProps = () => {
                 <div className="p-5 sm:p-6">
                   <h3 className="text-base font-semibold text-[#1d1d1f] mb-2">{article.title}</h3>
                   <p className="text-sm text-[#6e6e73] mb-4">{article.date}</p>
-                  <button className="inline-flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 font-medium text-sm">
+                  <button type="button" data-enquire="Tell me more" className="inline-flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 font-medium text-sm">
                     Read More <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -686,13 +686,13 @@ const EcoProps = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 mt-8">
-                  <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Schedule Site Visit" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                     Schedule Site Visit
                   </button>
-                  <button className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Virtual Tour" className="flex-1 bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                     Virtual Tour
                   </button>
-                  <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                  <button type="button" data-enquire="Get Brochure" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                     Get Brochure
                   </button>
                 </div>

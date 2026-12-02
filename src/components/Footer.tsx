@@ -1,4 +1,5 @@
 import React from 'react';
+import NewsletterForm from './NewsletterForm';
 import Link from 'next/link';
 import {
   Facebook,
@@ -70,13 +71,29 @@ const Footer = () => {
     "About Us": "/about-us",
     "Our Vision": "/vision",
     "Careers": "/careers",
+    "Sustainable Materials": "/materials-marketplace",
+    "Renewable Energy": "/sustainable-systems-marketplace",
+    "Water Systems": "/sustainable-systems-marketplace",
+    "Smart Home Tech": "/smart-apartments",
+    "Urban Gardens": "/ecozones",
+    "Waste Management": "/sustainable-systems-marketplace",
+    "3D Printed Construction": "/simple-3d-modelling",
+    "Bio Pools & Gardens": "/ecozones",
+    "Carbon Sink Creation": "/ecozones",
+    "Agroforestry Systems": "/ecozones",
+    "Smart Climate Control": "/sustainable-systems-marketplace",
+    "Asset Tokenization": "/asset-tokenization",
+    "Sustainable Architecture": "/ecoprops",
+    "Web3 Integration": "/web3",
+    "Research & Development": "/sustainable-technologies-marketplace",
+    "Sustainability Report": "/vision",
   };
 
-  const socialLinks = [
-    { icon: <Facebook className="w-5 h-5" />, href: "#", name: "Facebook" },
-    { icon: <Twitter className="w-5 h-5" />, href: "#", name: "Twitter" },
-    { icon: <Instagram className="w-5 h-5" />, href: "#", name: "Instagram" },
-    { icon: <Linkedin className="w-5 h-5" />, href: "#", name: "LinkedIn" }
+  // Add real profile URLs here to show the icons; with none set the row stays hidden
+  // rather than showing links that go nowhere.
+  const socialLinks: { icon: React.ReactNode; href: string; name: string }[] = [
+    // { icon: <Instagram className="w-5 h-5" />, href: "https://instagram.com/<handle>", name: "Instagram" },
+    // { icon: <Linkedin className="w-5 h-5" />, href: "https://linkedin.com/company/<handle>", name: "LinkedIn" },
   ];
 
   return (
@@ -92,17 +109,7 @@ const Footer = () => {
               Get the latest updates on sustainable properties, new technologies, and eco-friendly solutions delivered to your inbox.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="flex-1 min-w-0 bg-white/10 border border-white/10 rounded-full px-5 py-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all text-sm"
-              />
-              <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors flex items-center justify-center gap-2 text-sm flex-shrink-0">
-                <span>Subscribe</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <NewsletterForm />
           </div>
         </div>
       </div>
@@ -168,7 +175,7 @@ const Footer = () => {
                 {links.map((link, index) => (
                   <li key={index}>
                     <Link
-                      href={linkHrefs[link] ?? "#"}
+                      href={linkHrefs[link] ?? "/"}
                       className="text-white/50 hover:text-white text-sm transition-colors"
                     >
                       {link}
@@ -190,15 +197,15 @@ const Footer = () => {
             </div>
 
             <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-              <a href="#" className="text-white/50 hover:text-white text-sm transition-colors">
+              <Link href="/privacy" className="text-white/50 hover:text-white text-sm transition-colors">
                 Privacy Policy
-              </a>
-              <a href="#" className="text-white/50 hover:text-white text-sm transition-colors">
+              </Link>
+              <Link href="/terms" className="text-white/50 hover:text-white text-sm transition-colors">
                 Terms of Service
-              </a>
-              <a href="#" className="text-white/50 hover:text-white text-sm transition-colors">
+              </Link>
+              <Link href="/vision" className="text-white/50 hover:text-white text-sm transition-colors">
                 Sustainability Commitment
-              </a>
+              </Link>
             </div>
           </div>
         </div>

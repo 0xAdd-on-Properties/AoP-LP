@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import PreviewBanner from '../components/PreviewBanner';
 import { Wallet, Link2, Shield, Zap, Globe, Code, Coins, Users, Lock, ArrowUpRight } from 'lucide-react';
 
 const Web3 = () => {
-  const [walletConnected, setWalletConnected] = useState(false);
   const [selectedNetwork, setSelectedNetwork] = useState('polygon');
 
   const web3Features = [
@@ -12,19 +12,19 @@ const Web3 = () => {
       icon: Wallet,
       title: "Crypto Payments",
       description: "Pay for properties using major cryptocurrencies like ETH, MATIC, and USDC",
-      status: "Live"
+      status: "Planned"
     },
     {
       icon: Shield,
       title: "Smart Contracts",
       description: "Automated property transactions with built-in escrow and security",
-      status: "Live"
+      status: "Planned"
     },
     {
       icon: Coins,
       title: "DeFi Integration",
       description: "Stake property tokens to earn yield and access decentralized finance",
-      status: "Beta"
+      status: "Planned"
     },
     {
       icon: Users,
@@ -47,7 +47,7 @@ const Web3 = () => {
   ];
 
   const statusStyle = {
-    'Live': 'text-emerald-600 bg-emerald-50',
+    'Planned': 'text-emerald-700 bg-emerald-50',
     'Beta': 'text-[#1d1d1f] bg-black/5',
     'Coming Soon': 'text-[#1d1d1f] bg-black/5',
     'Development': 'text-[#1d1d1f] bg-black/5',
@@ -111,12 +111,9 @@ const Web3 = () => {
     }
   ];
 
-  const connectWallet = () => {
-    setWalletConnected(true);
-  };
-
   return (
     <div className="bg-white">
+      <PreviewBanner feature="Web3 property tools" />
       {/* Hero */}
       <section className="relative bg-[#f5f5f7] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
@@ -131,15 +128,14 @@ const Web3 = () => {
             </p>
             <div className="flex flex-wrap gap-3">
               <button
-                onClick={connectWallet}
-                className={`px-6 py-3 rounded-full font-medium transition-colors text-sm inline-flex items-center gap-2 ${
-                  walletConnected ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-[#1d1d1f] hover:bg-black text-white'
-                }`}
+                type="button"
+                data-enquire="Join the waitlist: Connect wallet"
+                className="px-6 py-3 rounded-full font-medium transition-colors text-sm inline-flex items-center gap-2 bg-[#1d1d1f] hover:bg-black text-white"
               >
                 <Wallet className="w-4 h-4" />
-                {walletConnected ? 'Wallet connected' : 'Connect wallet'}
+                Connect wallet (coming soon)
               </button>
-              <button className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: Explore DApps" className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
                 <Code className="w-4 h-4" />
                 Explore DApps
               </button>
@@ -147,20 +143,6 @@ const Web3 = () => {
           </div>
         </div>
       </section>
-
-      {/* Wallet Connection Status */}
-      {walletConnected && (
-        <section className="py-3 bg-emerald-50 border-b border-emerald-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <div className="w-2 h-2 bg-emerald-600 rounded-full animate-pulse"></div>
-              <span className="text-emerald-700 font-medium text-sm text-center">
-                Wallet connected: 0x742d…Ae12 · Balance: 1.25 ETH, 2,450 MATIC
-              </span>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Web3 Features */}
       <section className="py-16 sm:py-24 bg-white">
@@ -191,7 +173,7 @@ const Web3 = () => {
                   <h3 className="text-base font-semibold text-[#1d1d1f] mb-1.5">{feature.title}</h3>
                   <p className="text-sm text-[#6e6e73] leading-relaxed mb-4">{feature.description}</p>
 
-                  <button className="text-emerald-600 hover:text-emerald-700 text-sm font-medium inline-flex items-center gap-1 transition-colors">
+                  <button type="button" data-enquire="Join the waitlist: Learn more" className="text-emerald-600 hover:text-emerald-700 text-sm font-medium inline-flex items-center gap-1 transition-colors">
                     Learn more
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
@@ -251,7 +233,7 @@ const Web3 = () => {
                 </div>
 
                 {selectedNetwork === network.id && (
-                  <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Join the waitlist: Switch to" className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full font-medium text-white transition-colors text-sm">
                     Switch to {network.name}
                   </button>
                 )}
@@ -301,7 +283,7 @@ const Web3 = () => {
                   </div>
                 </div>
 
-                <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-1.5">
+                <button type="button" data-enquire="Join the waitlist: Launch DApp" className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center justify-center gap-1.5">
                   Launch DApp
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
@@ -343,66 +325,27 @@ const Web3 = () => {
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                <button type="button" data-enquire="Join the waitlist: View contracts" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                   View contracts
                 </button>
-                <button className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm">
+                <button type="button" data-enquire="Join the waitlist: Security audit" className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm">
                   Security audit
                 </button>
               </div>
             </div>
 
             <div className="min-w-0 bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
-              <h3 className="text-lg font-semibold text-[#1d1d1f] mb-5">Contract addresses</h3>
-
-              <div className="space-y-4 mb-6">
-                <div className="min-w-0">
-                  <p className="text-[#86868b] text-xs mb-1">Property token contract</p>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <code className="text-emerald-600 text-xs bg-emerald-50 px-2 py-1 rounded-md truncate">
-                      0x742d35C...2Ae12
-                    </code>
-                    <button className="w-7 h-7 rounded-lg hover:bg-black/5 flex items-center justify-center text-[#6e6e73] flex-shrink-0 transition-colors">
-                      <Link2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-[#86868b] text-xs mb-1">Marketplace contract</p>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <code className="text-emerald-600 text-xs bg-emerald-50 px-2 py-1 rounded-md truncate">
-                      0x8f2a14B...7Cf89
-                    </code>
-                    <button className="w-7 h-7 rounded-lg hover:bg-black/5 flex items-center justify-center text-[#6e6e73] flex-shrink-0 transition-colors">
-                      <Link2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="min-w-0">
-                  <p className="text-[#86868b] text-xs mb-1">Staking contract</p>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <code className="text-emerald-600 text-xs bg-emerald-50 px-2 py-1 rounded-md truncate">
-                      0xa3c92E1...9Bd43
-                    </code>
-                    <button className="w-7 h-7 rounded-lg hover:bg-black/5 flex items-center justify-center text-[#6e6e73] flex-shrink-0 transition-colors">
-                      <Link2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 pt-5 border-t border-black/5">
-                <div className="min-w-0">
-                  <p className="text-[#86868b] text-xs">Total value locked</p>
-                  <p className="text-[#1d1d1f] font-semibold text-lg">$5.2M</p>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[#86868b] text-xs">Active users</p>
-                  <p className="text-[#1d1d1f] font-semibold text-lg">2,447</p>
-                </div>
-              </div>
+              <h3 className="text-lg font-semibold text-[#1d1d1f] mb-3">Contracts and audits</h3>
+              <p className="text-sm text-[#6e6e73] leading-relaxed mb-5">
+                Nothing is deployed yet. Contract addresses, source code and independent audit reports will be published here before launch.
+              </p>
+              <button
+                type="button"
+                data-enquire="Join the waitlist: Web3 launch updates"
+                className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm"
+              >
+                Get launch updates
+              </button>
             </div>
           </div>
         </div>
@@ -421,11 +364,11 @@ const Web3 = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Connect wallet" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-[#1d1d1f] bg-white hover:bg-white/90 transition-colors text-sm">
               <Wallet className="w-4 h-4" />
               Connect wallet
             </button>
-            <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
+            <button type="button" data-enquire="Join the waitlist: Developer docs" className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-white bg-white/10 hover:bg-white/15 transition-colors text-sm">
               <Code className="w-4 h-4" />
               Developer docs
             </button>

@@ -333,10 +333,10 @@ const Vision = () => {
                 </div>
 
                 <div className="flex gap-3">
-                  <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Get Quote" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                     Get Quote
                   </button>
-                  <button className="flex-1 bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Schedule Consultation" className="flex-1 bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                     Schedule Consultation
                   </button>
                 </div>
@@ -347,7 +347,7 @@ const Vision = () => {
 
         {/* CTA */}
         <div className="text-center">
-          <button className="bg-emerald-600 hover:bg-emerald-700 px-8 py-3.5 rounded-full font-medium text-white transition-colors text-sm">
+          <button type="button" data-go="/signup" className="bg-emerald-600 hover:bg-emerald-700 px-8 py-3.5 rounded-full font-medium text-white transition-colors text-sm">
             Join our mission
           </button>
         </div>

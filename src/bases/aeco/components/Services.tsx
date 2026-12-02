@@ -257,10 +257,10 @@ const Services = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Get Quote" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                     Get Quote
                   </button>
-                  <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                  <button type="button" data-enquire="Schedule Consultation" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                     Schedule Consultation
                   </button>
                 </div>

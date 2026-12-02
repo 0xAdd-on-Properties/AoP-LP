@@ -8,6 +8,20 @@ import { Check, Trash2, Plus, ShieldCheck, ExternalLink, Database } from 'lucide
 import StandardNavbar from '../components/StandardNavbar';
 import { PERSONAS, getViewAs, setViewAs, subscribeViewAs } from '../../lib/view-as';
 
+type PendingListing = {
+  id: number;
+  title: string;
+  city: string;
+  locality: string | null;
+  price: string | number;
+  listing_type: string;
+  property_type: string;
+  submitted_by: string;
+  owner_contact_name: string | null;
+  owner_contact_phone: string | null;
+  created_at: string;
+};
+
 type PersonaStat = {
   id: string;
   label: string;
@@ -36,6 +50,7 @@ type Stats = {
     phone: string | null;
     city: string | null;
     message: string | null;
+    status?: string;
     created_at: string;
   }[];
 };
@@ -53,6 +68,8 @@ const LEAD_LABEL: Record<string, string> = {
   ecozone_inquiry: 'Ecozone',
   property_enquiry: 'Property enquiry',
   provider_enquiry: 'Provider enquiry',
+  general_enquiry: 'Enquiry',
+  newsletter: 'Newsletter',
 };
 
 type Supplier = {
@@ -91,6 +108,8 @@ export default function AdminDashboard() {
   }, []);
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [pending, setPending] = useState<PendingListing[] | null>(null);
+  const [reviewing, setReviewing] = useState<number | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeScope, setActiveScope] = useState<Supplier['scope']>('vizag');
@@ -127,6 +146,50 @@ export default function AdminDashboard() {
     };
     void load();
   }, [user?.id, app]);
+
+  // Listings from owners and agents wait here until an admin approves them.
+  useEffect(() => {
+    if (!authorized) return;
+    (async () => {
+      try {
+        const authHeaders = await app.getAuthHeaders();
+        const res = await fetch('/api/properties?pending=true', { headers: authHeaders });
+        if (res.ok) setPending((await res.json()).properties);
+      } catch {
+        setPending([]);
+      }
+    })();
+  }, [authorized, app]);
+
+  const setLeadStatus = async (id: number, status: string) => {
+    const authHeaders = await app.getAuthHeaders();
+    const res = await fetch('/api/leads', {
+      method: 'PATCH',
+      headers: { ...authHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      setStats((prev) => (prev ? { ...prev, recentLeads: prev.recentLeads.map((l) => (l.id === id ? { ...l, status } : l)) } : prev));
+    }
+  };
+
+  const reviewListing = async (id: number, status: 'active' | 'inactive') => {
+    setReviewing(id);
+    try {
+      const authHeaders = await app.getAuthHeaders();
+      const res = await fetch(`/api/properties/${id}`, {
+        method: 'PATCH',
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error('failed');
+      setPending((prev) => prev?.filter((p) => p.id !== id) ?? null);
+    } catch {
+      setError('Could not update that listing.');
+    } finally {
+      setReviewing(null);
+    }
+  };
 
   const toggleVerified = async (id: number, verified: boolean) => {
     const authHeaders = await app.getAuthHeaders();
@@ -265,6 +328,53 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {/* Listings awaiting approval */}
+        <div className="mb-10">
+          <h2 className="text-xl font-bold text-[#1d1d1f] mb-1">Listings awaiting approval</h2>
+          <p className="text-sm text-[#6e6e73] mb-4">Properties submitted by owners and agents. Nothing is public until you approve it.</p>
+          {pending === null && <p className="text-[#86868b] text-sm">Loading...</p>}
+          {pending && pending.length === 0 && (
+            <p className="bg-white rounded-2xl border border-black/5 p-5 text-sm text-[#86868b]">Nothing waiting. New submissions will show up here.</p>
+          )}
+          {pending && pending.length > 0 && (
+            <div className="bg-white rounded-2xl border border-black/5 overflow-hidden">
+              {pending.map((p) => (
+                <div key={p.id} className="flex items-start justify-between gap-4 p-4 sm:p-5 border-b border-black/5 last:border-b-0">
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-[#1d1d1f] break-words">{p.title}</h4>
+                    <p className="text-sm text-[#6e6e73]">
+                      {[p.locality, p.city].filter(Boolean).join(', ')} · {p.property_type.replace('_', ' ')} · for {p.listing_type === 'buy' ? 'sale' : 'rent'} · ₹{Number(p.price).toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-xs text-[#86868b] mt-1">
+                      Submitted by {p.submitted_by}
+                      {p.owner_contact_name && ` · owner ${p.owner_contact_name}${p.owner_contact_phone ? ' ' + p.owner_contact_phone : ''}`}
+                    </p>
+                    <Link href={`/dashboard/properties/${p.id}/edit`} className="inline-block text-xs font-medium text-emerald-700 hover:underline mt-1">
+                      Review and edit
+                    </Link>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      onClick={() => reviewListing(p.id, 'active')}
+                      disabled={reviewing === p.id}
+                      className="px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => reviewListing(p.id, 'inactive')}
+                      disabled={reviewing === p.id}
+                      className="px-4 py-1.5 rounded-full text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Recent leads */}
         {stats && (
           <div className="mb-10">
@@ -286,6 +396,23 @@ export default function AdminDashboard() {
                     {[l.city, l.phone, l.email].filter(Boolean).join(' · ') || 'No contact details'}
                   </p>
                   {l.message && <p className="text-sm text-[#86868b] mt-1">{l.message}</p>}
+                  <div className="flex items-center gap-3 mt-2">
+                    {l.phone && (
+                      <a href={`tel:${l.phone.replace(/s/g, '')}`} className="text-xs font-medium text-emerald-700 hover:underline">Call</a>
+                    )}
+                    <select
+                      value={l.status ?? 'new'}
+                      onChange={(e) => setLeadStatus(l.id, e.target.value)}
+                      className={`rounded-full px-3 py-1 text-xs font-medium border-0 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 ${
+                        (l.status ?? 'new') === 'new' ? 'bg-amber-50 text-amber-700' : (l.status === 'converted' ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-[#6e6e73]')
+                      }`}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="converted">Converted</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </div>
                 </div>
               ))}
             </div>

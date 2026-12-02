@@ -217,10 +217,10 @@ const AboutUs = () => {
             or want to partner with us, let's build a better future together.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+            <button type="button" data-go="/buy" className="bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
               Explore Properties
             </button>
-            <button className="border border-white/20 hover:bg-white/10 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+            <button type="button" data-enquire="Partner With Us" className="border border-white/20 hover:bg-white/10 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
               Partner With Us
             </button>
           </div>

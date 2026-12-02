@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import PreviewBanner from '../components/PreviewBanner';
 import { Camera, Play, Pause, VolumeX, Volume2, Maximize, RotateCcw, MapPin, Clock, Users, Star } from 'lucide-react';
 
 const VirtualTours = () => {
@@ -68,6 +69,7 @@ const VirtualTours = () => {
 
   return (
     <div className="bg-white">
+      <PreviewBanner feature="Virtual tours" />
       {/* Hero */}
       <section className="relative bg-[#f5f5f7] overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 sm:pb-20">
@@ -81,11 +83,11 @@ const VirtualTours = () => {
               tours, VR experiences, and interactive walkthroughs.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: Start virtual tour" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm inline-flex items-center gap-2">
                 <Camera className="w-4 h-4" />
                 Start virtual tour
               </button>
-              <button className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
+              <button type="button" data-enquire="Join the waitlist: VR experience" className="px-6 py-3 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm inline-flex items-center gap-2">
                 <Maximize className="w-4 h-4" />
                 VR experience
               </button>
@@ -119,7 +121,7 @@ const VirtualTours = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#1d1d1f] tracking-tight">Featured virtual tours</h2>
-            <button className="px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
+            <button type="button" data-enquire="Join the waitlist: View all tours" className="px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] border border-black/10 hover:bg-black/5 transition-colors text-sm w-fit">
               View all tours
             </button>
           </div>
@@ -196,7 +198,7 @@ const VirtualTours = () => {
                     >
                       Start tour
                     </button>
-                    <button className="text-[#1d1d1f] hover:text-emerald-600 text-sm font-medium transition-colors whitespace-nowrap">
+                    <button type="button" data-enquire="Join the waitlist: Learn more" className="text-[#1d1d1f] hover:text-emerald-600 text-sm font-medium transition-colors whitespace-nowrap">
                       Learn more
                     </button>
                   </div>
@@ -304,7 +306,7 @@ const VirtualTours = () => {
                     </div>
                   </div>
 
-                  <button className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
+                  <button type="button" data-enquire="Join the waitlist: Schedule site visit" className="w-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
                     Schedule site visit
                   </button>
                 </div>

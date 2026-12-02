@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from '@/lib/db-user';
+import { getDbUser, sql } from '@/lib/db-user';
 
-const VALID_LEAD_TYPES = ['architect_inquiry', 'mortgage_inquiry', 'ecozone_inquiry', 'trade_enquiry', 'property_enquiry', 'provider_enquiry'];
+const VALID_LEAD_TYPES = ['architect_inquiry', 'mortgage_inquiry', 'ecozone_inquiry', 'trade_enquiry', 'property_enquiry', 'provider_enquiry', 'general_enquiry', 'newsletter'];
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -22,4 +22,20 @@ export async function POST(req: NextRequest) {
   `;
 
   return NextResponse.json({ ok: true, id: rows[0].id }, { status: 201 });
+}
+
+/** Admin-only: move a lead through new -> contacted -> converted / closed. */
+export async function PATCH(req: NextRequest) {
+  const dbUser = await getDbUser(req);
+  if (!dbUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!dbUser.is_admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+  const body = await req.json().catch(() => null);
+  const id = Number(body?.id);
+  if (!Number.isInteger(id) || !['new', 'contacted', 'converted', 'closed'].includes(body?.status)) {
+    return NextResponse.json({ error: 'id and a valid status are required' }, { status: 400 });
+  }
+  const rows = await sql`UPDATE service_leads SET status = ${body.status} WHERE id = ${id} RETURNING id, status`;
+  if (!rows[0]) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  return NextResponse.json({ lead: rows[0] });
 }

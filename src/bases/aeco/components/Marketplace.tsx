@@ -205,10 +205,10 @@ const Marketplace = () => {
             Join 50,000+ satisfied customers building sustainable futures across India
           </p>
           <div className="flex gap-3 flex-shrink-0">
-            <button className="bg-[#1d1d1f] hover:bg-black px-5 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
+            <button type="button" data-go="/materials" className="bg-[#1d1d1f] hover:bg-black px-5 py-2.5 rounded-full font-medium text-white transition-colors text-sm">
               Browse all products
             </button>
-            <button className="border border-black/10 hover:bg-black/5 px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+            <button type="button" data-go="/signup" className="border border-black/10 hover:bg-black/5 px-5 py-2.5 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
               Become a vendor
             </button>
           </div>
@@ -271,10 +271,10 @@ const Marketplace = () => {
                   </div>
 
                   <div className="flex gap-3">
-                    <button className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+                    <button type="button" data-enquire="Get Started" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
                       Get Started
                     </button>
-                    <button className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
+                    <button type="button" data-enquire="Schedule Consultation" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
                       Schedule Consultation
                     </button>
                   </div>
