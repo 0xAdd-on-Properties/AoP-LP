@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const SECTIONS = [
-  { id: 'rail-innovations', label: 'Innovative Technologies' },
   { id: 'rail-properties', label: 'Sustainable Properties' },
+  { id: 'rail-innovations', label: 'Innovative Technologies' },
   { id: 'rail-services', label: 'Our Services' },
   { id: 'rail-construction', label: 'Sustainable Construction Ecosystem' },
   { id: 'rail-architecture', label: 'Sustainable Architecture' },

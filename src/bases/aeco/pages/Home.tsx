@@ -15,8 +15,8 @@ const Home = () => {
       <Hero />
       <ScrollIndexRail />
       <Doorways />
-      <Features />
       <PropertyTypes />
+      <Features />
       <Services />
       <Marketplace />
       <SustainableArchitecture />
