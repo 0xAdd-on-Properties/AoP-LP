@@ -22,6 +22,9 @@ type Company = {
   name: string;
   persona: string;
   entity_type?: string;
+  country?: string;
+  d2c?: boolean;
+  relevance_score?: number | null;
   section: string;
   categories: string | null;
   city: string | null;
@@ -63,17 +66,23 @@ type Facets = {
   personas: { persona: string; n: number }[];
   cities: { city: string; n: number }[];
   mapCities: { city: string; n: number }[];
+  d2c?: number;
+  abroad?: number;
 };
 
 const SOURCE_LABEL: Record<string, string> = {
   laya_dataset: 'Laya dataset',
   google_maps: 'Google Maps',
   web_research: 'Web research',
+  capabilitynet: 'CapabilityNet',
+  govt_registry: 'Govt registry',
 };
 const SOURCE_STYLE: Record<string, string> = {
   laya_dataset: 'bg-blue-50 text-blue-700',
   google_maps: 'bg-emerald-50 text-emerald-700',
   web_research: 'bg-amber-50 text-amber-700',
+  capabilitynet: 'bg-violet-50 text-violet-700',
+  govt_registry: 'bg-sky-50 text-sky-700',
 };
 const PERSONA_LABEL: Record<string, string> = {
   supplier: 'Suppliers',
@@ -139,6 +148,9 @@ export default function AdminCrm() {
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [statusFilter, setStatusFilter] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [d2cOnly, setD2cOnly] = useState(false);
+  const [abroadOnly, setAbroadOnly] = useState(false);
+  const [byFit, setByFit] = useState(false);
   const [meId, setMeId] = useState<number | null>(null);
   const [openThread, setOpenThread] = useState<number | null>(null);
   const [threads, setThreads] = useState<Record<number, Comment[]>>({});
@@ -152,7 +164,7 @@ export default function AdminCrm() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [addOpen, setAddOpen] = useState(false);
   const [dialOpen, setDialOpen] = useState(false);
-  const blankNew = { name: '', entity_type: 'company', persona: 'supplier', section: '', city: '', state: '', phone: '', website: '', address: '', categories: '', notes: '' };
+  const blankNew = { name: '', entity_type: 'company', country: 'India', d2c: false, persona: 'supplier', section: '', city: '', state: '', phone: '', website: '', address: '', categories: '', notes: '' };
   const [newCo, setNewCo] = useState(blankNew);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -209,9 +221,12 @@ export default function AdminCrm() {
       if (listedOnly) p.set('listed', 'true');
       if (statusFilter) p.set('status', statusFilter);
       if (bookmarkedOnly) p.set('bookmarked', 'true');
+      if (d2cOnly) p.set('d2c', 'true');
+      if (abroadOnly) p.set('abroad', 'true');
+      if (byFit) p.set('sort', 'relevance');
       return p;
     },
-    [q, section, city, source, persona, listedOnly, statusFilter, bookmarkedOnly]
+    [q, section, city, source, persona, listedOnly, statusFilter, bookmarkedOnly, d2cOnly, abroadOnly, byFit]
   );
 
   useEffect(() => {
@@ -475,6 +490,18 @@ export default function AdminCrm() {
             <input type="checkbox" checked={bookmarkedOnly} onChange={(e) => setBookmarkedOnly(e.target.checked)} className="accent-emerald-600" />
             My bookmarks
           </label>
+          <label className="inline-flex items-center gap-2 text-sm text-[#1d1d1f] px-1">
+            <input type="checkbox" checked={d2cOnly} onChange={(e) => setD2cOnly(e.target.checked)} className="accent-emerald-600" />
+            D2C{facets?.d2c ? <span className="opacity-60">{facets.d2c}</span> : null}
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm text-[#1d1d1f] px-1">
+            <input type="checkbox" checked={abroadOnly} onChange={(e) => setAbroadOnly(e.target.checked)} className="accent-emerald-600" />
+            Outside India{facets?.abroad ? <span className="opacity-60">{facets.abroad}</span> : null}
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm text-[#1d1d1f] px-1">
+            <input type="checkbox" checked={byFit} onChange={(e) => setByFit(e.target.checked)} className="accent-emerald-600" />
+            Best fit first
+          </label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -571,6 +598,13 @@ export default function AdminCrm() {
                           <span className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0 bg-black/5 text-[#6e6e73]">
                             {PERSONA_LABEL[c.persona]?.replace(/s$/, '') ?? c.persona}{c.entity_type && c.entity_type !== 'company' ? ` · ${ENTITY_LABEL[c.entity_type]}` : ''}
                           </span>
+                          {c.d2c && <span className="text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 bg-emerald-600 text-white">D2C</span>}
+                          {c.country && c.country !== 'India' && <span className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0 bg-black/5 text-[#6e6e73]">{c.country}</span>}
+                          {c.relevance_score != null && (
+                            <span title="How well this firm fits AddonProp, 0 to 100" className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${c.relevance_score >= 70 ? 'bg-emerald-50 text-emerald-700' : c.relevance_score >= 45 ? 'bg-amber-50 text-amber-700' : 'bg-black/5 text-[#6e6e73]'}`}>
+                              Fit {c.relevance_score}
+                            </span>
+                          )}
                           {c.grade && (
                             <span className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0 bg-black/5 text-[#6e6e73]">Grade {c.grade}</span>
                           )}
@@ -828,6 +862,13 @@ export default function AdminCrm() {
                   <div className="grid grid-cols-2 gap-3">
                     <input value={newCo.phone} onChange={set('phone')} placeholder="Phone" inputMode="tel" className={inp} />
                     <input value={newCo.website} onChange={set('website')} placeholder="Website" className={inp} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input value={newCo.country} onChange={set('country')} placeholder="Country" className={inp} />
+                    <label className="inline-flex items-center gap-2 text-sm text-[#1d1d1f] px-1">
+                      <input type="checkbox" checked={newCo.d2c} onChange={(e) => setNewCo({ ...newCo, d2c: e.target.checked })} className="accent-emerald-600" />
+                      Sells direct to consumers
+                    </label>
                   </div>
                   <input value={newCo.address} onChange={set('address')} placeholder="Address" className={inp} />
                   <input value={newCo.categories} onChange={set('categories')} placeholder="What they supply or do" className={inp} />

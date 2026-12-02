@@ -5,7 +5,7 @@ export const maxDuration = 30;
 
 const TWENTY_BASE = process.env.TWENTY_API_BASE_URL || 'http://127.0.0.1:9030';
 
-const SOURCES = ['laya_dataset', 'google_maps', 'web_research'];
+const SOURCES = ['laya_dataset', 'google_maps', 'web_research', 'capabilitynet', 'govt_registry'];
 const PERSONAS = ['supplier', 'architect', 'contractor', 'maintenance', 'labour', 'skilled_trade', 'specialization'];
 const ENTITY_TYPES = ['company', 'person', 'startup'];
 const STAGES = ['UNGRADED', 'CONTACTED', 'VERIFIED', 'ONBOARDED'];
@@ -21,7 +21,7 @@ const CONNECT_LABEL: Record<string, string> = {
 const displayName = (u: { display_name: string | null; email: string | null }) =>
   u.display_name?.trim() || u.email?.split('@')[0] || 'Admin';
 
-const COLUMNS = `id, name, entity_type, persona, section, categories, city, state, address, phone, website, maps_url,
+const COLUMNS = `id, name, entity_type, country, d2c, relevance_score, persona, section, categories, city, state, address, phone, website, maps_url,
   rating, review_count, source, source_ref, grade, grade_score, stage, listed, listed_cities, notes`;
 
 async function requireAdmin(req: NextRequest) {
@@ -62,6 +62,9 @@ export async function GET(req: NextRequest) {
   const listed = searchParams.get('listed');
   const status = searchParams.get('status');
   const bookmarked = searchParams.get('bookmarked');
+  const d2c = searchParams.get('d2c');
+  const abroad = searchParams.get('abroad');
+  const sort = searchParams.get('sort');
   const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 50, 1), 100);
   const offset = Math.max(Number(searchParams.get('offset')) || 0, 0);
 
@@ -74,6 +77,8 @@ export async function GET(req: NextRequest) {
   if (persona && PERSONAS.includes(persona)) base.push(`persona = ${add(persona)}`);
   if (stage && STAGES.includes(stage)) base.push(`stage = ${add(stage)}`);
   if (listed === 'true') base.push('listed = TRUE');
+  if (d2c === 'true') base.push('d2c = TRUE');
+  if (abroad === 'true') base.push("country <> 'India'");
   if (status && CONNECT_STATUSES.includes(status)) base.push(`connect_status = ${add(status)}`);
   if (bookmarked === 'true') {
     base.push(`EXISTS (SELECT 1 FROM crm_bookmarks bk WHERE bk.company_id = crm_companies.id AND bk.user_id = ${add(dbUser.id)})`);
@@ -95,6 +100,8 @@ export async function GET(req: NextRequest) {
   if (persona && PERSONAS.includes(persona)) mapWhere.push(`persona = ${ma(persona)}`);
   if (stage && STAGES.includes(stage)) mapWhere.push(`stage = ${ma(stage)}`);
   if (listed === 'true') mapWhere.push('listed = TRUE');
+  if (d2c === 'true') mapWhere.push('d2c = TRUE');
+  if (abroad === 'true') mapWhere.push("country <> 'India'");
   if (status && CONNECT_STATUSES.includes(status)) mapWhere.push(`connect_status = ${ma(status)}`);
   if (bookmarked === 'true') {
     mapWhere.push(`EXISTS (SELECT 1 FROM crm_bookmarks bk WHERE bk.company_id = crm_companies.id AND bk.user_id = ${ma(dbUser.id)})`);
@@ -102,14 +109,14 @@ export async function GET(req: NextRequest) {
 
   const listParamCount = vals.length; // params the WHERE clause uses
   const meParam = add(dbUser.id); // only used by the row query below
-  const [rows, totalRows, sections, sources, personas, cities, mapCities] = await Promise.all([
+  const [rows, totalRows, sections, sources, personas, cities, mapCities, flags] = await Promise.all([
     sql.query(`SELECT ${COLUMNS}, connect_status, status_updated_at, last_contacted_at,
                  (SELECT COALESCE(u.display_name, split_part(u.email, '@', 1)) FROM users u WHERE u.id = crm_companies.status_updated_by) AS status_updated_by_name,
                  EXISTS (SELECT 1 FROM crm_bookmarks b WHERE b.company_id = crm_companies.id AND b.user_id = ${meParam}) AS bookmarked,
                  (SELECT COUNT(*)::int FROM crm_comments m WHERE m.company_id = crm_companies.id AND m.kind = 'note') AS comment_count,
                  (SELECT MAX(m.created_at) FROM crm_comments m WHERE m.company_id = crm_companies.id AND m.kind = 'note') AS last_comment_at
                FROM crm_companies ${whereList}
-               ORDER BY listed DESC, (rating IS NULL), rating DESC NULLS LAST, review_count DESC NULLS LAST, name ASC
+               ORDER BY ${sort === 'relevance' ? 'relevance_score DESC NULLS LAST, name ASC' : 'listed DESC, (rating IS NULL), rating DESC NULLS LAST, review_count DESC NULLS LAST, name ASC'}
                LIMIT ${limit} OFFSET ${offset}`, vals),
     sql.query(`SELECT COUNT(*)::int AS n FROM crm_companies ${whereList}`, vals.slice(0, listParamCount)),
     // Section counts respect every filter except the section itself.
@@ -121,6 +128,7 @@ export async function GET(req: NextRequest) {
         GROUP BY city ORDER BY n DESC LIMIT 40`,
     sql.query(`SELECT INITCAP(LOWER(city)) AS city, COUNT(*)::int AS n FROM crm_companies
                WHERE ${mapWhere.join(' AND ')} GROUP BY 1 ORDER BY n DESC LIMIT 500`, mv),
+    sql`SELECT COUNT(*) FILTER (WHERE d2c)::int AS d2c, COUNT(*) FILTER (WHERE country <> 'India')::int AS abroad FROM crm_companies`,
   ]);
 
   return NextResponse.json({
@@ -128,7 +136,7 @@ export async function GET(req: NextRequest) {
     me_id: dbUser.id,
     companies: rows,
     total: totalRows[0]?.n ?? 0,
-    facets: { sections, sources, personas, cities, mapCities },
+    facets: { sections, sources, personas, cities, mapCities, d2c: flags[0]?.d2c ?? 0, abroad: flags[0]?.abroad ?? 0 },
   });
 }
 
@@ -224,11 +232,13 @@ export async function POST(req: NextRequest) {
     const address = clean(body.address, 300);
     const categories = clean(body.categories, 300);
     const notes = clean(body.notes, 2000);
+    const country = clean(body.country, 80) ?? 'India';
+    const d2cFlag = body.d2c === true;
     const entityType = ENTITY_TYPES.includes(body.entity_type) ? body.entity_type : 'company';
     const externalId = `manual:${crypto.randomUUID()}`;
     const rows = await sql`
-      INSERT INTO crm_companies (external_id, name, entity_type, persona, section, categories, city, state, address, phone, website, source, source_ref, notes)
-      VALUES (${externalId}, ${name}, ${entityType}, ${persona}, ${section}, ${categories}, ${city}, ${state}, ${address}, ${phone}, ${website},
+      INSERT INTO crm_companies (external_id, name, entity_type, country, d2c, persona, section, categories, city, state, address, phone, website, source, source_ref, notes)
+      VALUES (${externalId}, ${name}, ${entityType}, ${country}, ${d2cFlag}, ${persona}, ${section}, ${categories}, ${city}, ${state}, ${address}, ${phone}, ${website},
               'web_research', ${'Added by ' + displayName(dbUser)}, ${notes})
       RETURNING id`.catch(() => null);
     if (!rows) return NextResponse.json({ error: 'Could not add the company' }, { status: 500 });
