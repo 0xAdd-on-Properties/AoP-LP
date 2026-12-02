@@ -52,7 +52,17 @@ export async function GET(req: NextRequest) {
     in_connect: funnelBy[p.id]?.in_connect ?? 0,
   }));
 
+  const [crmBySource, crmListed] = await Promise.all([
+    sql`SELECT source, COUNT(*)::int AS n FROM crm_companies GROUP BY source ORDER BY n DESC`,
+    sql`SELECT COUNT(*)::int AS n FROM crm_companies WHERE listed`,
+  ]);
+
   return NextResponse.json({
+    crm: {
+      total: crmBySource.reduce((sum: number, r: any) => sum + r.n, 0),
+      listed: crmListed[0]?.n ?? 0,
+      bySource: crmBySource,
+    },
     personas,
     totalUsers,
     usersByRole,

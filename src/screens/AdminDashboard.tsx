@@ -19,6 +19,7 @@ type PersonaStat = {
 
 type Stats = {
   personas: PersonaStat[];
+  crm: { total: number; listed: number; bySource: { source: string; n: number }[] };
   totalUsers: number;
   usersByRole: { role: string; count: number }[];
   propertiesCount: number;
@@ -37,6 +38,12 @@ type Stats = {
     message: string | null;
     created_at: string;
   }[];
+};
+
+const CRM_SOURCE_LABEL: Record<string, string> = {
+  laya_dataset: 'Laya dataset',
+  google_maps: 'Google Maps',
+  web_research: 'Web research',
 };
 
 const LEAD_LABEL: Record<string, string> = {
@@ -283,93 +290,44 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Supplier directory */}
-        <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
-          <h2 className="text-xl font-bold text-[#1d1d1f]">Supplier directory</h2>
-          <button
-            onClick={() => setShowAddForm((v) => !v)}
-            className="inline-flex items-center gap-2 bg-[#1d1d1f] hover:bg-black text-white px-4 py-2 rounded-full text-sm font-medium transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Add supplier
-          </button>
-        </div>
-
-        <div className="flex gap-2 mb-6 flex-wrap">
-          {SCOPES.map((scope) => {
-            const scopeStats = stats?.suppliersByScope.find((s) => s.scope === scope);
-            return (
-              <button
-                key={scope}
-                onClick={() => setActiveScope(scope)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  activeScope === scope ? 'bg-[#1d1d1f] text-white' : 'bg-white border border-black/10 text-[#1d1d1f] hover:bg-black/5'
-                }`}
-              >
-                {SCOPE_LABEL[scope]} {scopeStats ? `(${scopeStats.verified_count}/${scopeStats.count} verified)` : ''}
-              </button>
-            );
-          })}
-        </div>
-
-        {showAddForm && (
-          <form onSubmit={addSupplier} className="bg-white rounded-2xl border border-black/5 p-5 mb-6 space-y-3">
-            <p className="text-xs font-medium text-[#86868b] uppercase tracking-wide">Adding to: {SCOPE_LABEL[activeScope]}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input required placeholder="Company name" value={newSupplier.name} onChange={(e) => setNewSupplier((p) => ({ ...p, name: e.target.value }))} className={inputClass} />
-              <input required placeholder="Category (e.g. Granite & Marble)" value={newSupplier.category} onChange={(e) => setNewSupplier((p) => ({ ...p, category: e.target.value }))} className={inputClass} />
-              <input placeholder="City" value={newSupplier.city} onChange={(e) => setNewSupplier((p) => ({ ...p, city: e.target.value }))} className={inputClass} />
-              <input placeholder="State" value={newSupplier.state} onChange={(e) => setNewSupplier((p) => ({ ...p, state: e.target.value }))} className={inputClass} />
-              <input placeholder="Country" value={newSupplier.country} onChange={(e) => setNewSupplier((p) => ({ ...p, country: e.target.value }))} className={inputClass} />
-              <input placeholder="Founded year" type="number" value={newSupplier.founded_year} onChange={(e) => setNewSupplier((p) => ({ ...p, founded_year: e.target.value }))} className={inputClass} />
-              <input placeholder="Website" value={newSupplier.website} onChange={(e) => setNewSupplier((p) => ({ ...p, website: e.target.value }))} className={`${inputClass} sm:col-span-2`} />
-              <textarea placeholder="Description / why they're notable" value={newSupplier.description} onChange={(e) => setNewSupplier((p) => ({ ...p, description: e.target.value }))} rows={2} className={`${inputClass} sm:col-span-2`} />
+        {/* CRM overview */}
+        <div className="bg-white rounded-2xl border border-black/5 p-5 sm:p-6 mb-10">
+          <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
+            <div>
+              <h2 className="text-xl font-bold text-[#1d1d1f]">Supplier &amp; provider CRM</h2>
+              <p className="text-sm text-[#6e6e73] mt-1">
+                Every supplier, architect and contractor we've mapped, grouped into sections. Admin only; nothing is public until you list it.
+              </p>
             </div>
-            <button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors">
-              Add to directory
-            </button>
-          </form>
-        )}
-
-        {suppliers === null && !error && <p className="text-[#86868b] mb-10">Loading...</p>}
-
-        {suppliers && (
-          <div className="bg-white rounded-2xl border border-black/5 overflow-hidden mb-10">
-            {scopedSuppliers.length === 0 && (
-              <p className="text-[#86868b] text-sm p-6">No suppliers in this tier yet.</p>
-            )}
-            {scopedSuppliers.map((s) => (
-              <div key={s.id} className="flex items-start justify-between gap-4 p-4 sm:p-5 border-b border-black/5 last:border-b-0">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <h4 className="font-semibold text-[#1d1d1f] truncate">{s.name}</h4>
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${s.verified ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-[#6e6e73]'}`}>
-                      {s.verified ? 'Verified' : 'Unverified'}
-                    </span>
-                  </div>
-                  <p className="text-sm text-[#6e6e73]">
-                    {s.category} · {[s.city, s.state, s.country].filter(Boolean).join(', ')}
-                    {s.founded_year ? ` · est. ${s.founded_year}` : ''}
-                  </p>
-                  {s.description && <p className="text-sm text-[#86868b] mt-1">{s.description}</p>}
-                  {s.website && (
-                    <a href={s.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-emerald-600 hover:underline mt-1">
-                      {s.website} <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button onClick={() => toggleVerified(s.id, s.verified)} className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${s.verified ? 'bg-emerald-600 text-white' : 'bg-black/5 text-[#6e6e73] hover:bg-black/10'}`} title="Toggle verified">
-                    <Check className="w-4 h-4" />
-                  </button>
-                  <button onClick={() => deleteSupplier(s.id)} className="w-8 h-8 rounded-full flex items-center justify-center text-red-600 hover:bg-red-50 transition-colors" title="Delete">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+            <Link
+              href="/admin/crm"
+              className="inline-flex items-center gap-2 bg-[#1d1d1f] hover:bg-black text-white px-5 py-2.5 rounded-full text-sm font-medium transition-colors"
+            >
+              <Database className="w-3.5 h-3.5" />
+              Open the CRM
+            </Link>
           </div>
-        )}
+          {stats ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-black/5 rounded-xl overflow-hidden border border-black/5">
+              <div className="bg-white p-4">
+                <p className="text-2xl font-bold text-[#1d1d1f]">{stats.crm.total.toLocaleString()}</p>
+                <p className="text-xs text-[#86868b]">Companies</p>
+              </div>
+              {stats.crm.bySource.map((s) => (
+                <div key={s.source} className="bg-white p-4 min-w-0">
+                  <p className="text-2xl font-bold text-[#1d1d1f]">{s.n.toLocaleString()}</p>
+                  <p className="text-xs text-[#86868b] truncate">{CRM_SOURCE_LABEL[s.source] ?? s.source}</p>
+                </div>
+              ))}
+              <div className="bg-white p-4">
+                <p className="text-2xl font-bold text-emerald-700">{stats.crm.listed}</p>
+                <p className="text-xs text-[#86868b]">Listed publicly</p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-[#86868b] text-sm">Loading...</p>
+          )}
+        </div>
 
         {/* Persona quick-links */}
         <div className="flex items-end justify-between gap-3 mb-1">
