@@ -41,6 +41,41 @@ export async function GET(req: NextRequest, { params }: { params: { action: stri
     return NextResponse.json({ role: dbUser.role, is_admin: dbUser.is_admin });
   }
 
+  // "My AoP Network": platform-wide headcount per group. Everyone gets the signed-up counts;
+  // CRM-derived numbers (mapped prospects, connected) are internal and admin-only.
+  if (params.action === 'network') {
+    const neonSql = neon(process.env.DATABASE_URL!);
+    const [byRole, architects, crm] = await Promise.all([
+      neonSql`SELECT role::text AS role, COUNT(*)::int AS n FROM users WHERE role IS NOT NULL GROUP BY role`,
+      neonSql`SELECT COUNT(*)::int AS n FROM users u JOIN service_provider_profiles p ON p.user_id = u.id
+              WHERE u.role = 'service_provider' AND 'architect' = ANY(p.trades)`,
+      dbUser.is_admin
+        ? neonSql`SELECT persona, COUNT(*)::int AS mapped, COUNT(*) FILTER (WHERE connect_status = 'connected')::int AS connected
+                  FROM crm_companies WHERE persona IN ('architect', 'contractor') GROUP BY persona`
+        : Promise.resolve([] as { persona: string; mapped: number; connected: number }[]),
+    ]);
+    const n = (role: string) => (byRole.find((r) => r.role === role)?.n as number | undefined) ?? 0;
+    const c = (persona: string) => crm.find((r) => r.persona === persona);
+    const row = (key: string, label: string, onboarded: number, persona?: string) => ({
+      key,
+      label,
+      onboarded,
+      mapped: dbUser.is_admin && persona ? c(persona)?.mapped ?? 0 : null,
+      connected: dbUser.is_admin && persona ? c(persona)?.connected ?? 0 : null,
+    });
+    return NextResponse.json({
+      is_admin: dbUser.is_admin,
+      network: [
+        row('property_owners', 'Property owners', n('property_owner')),
+        row('builders', 'Builders', n('builder'), 'contractor'),
+        row('architects', 'Architects', (architects[0]?.n as number | undefined) ?? 0, 'architect'),
+        row('agents', 'Agents', n('dealer_broker')),
+        row('investors', 'Investors', n('investor')),
+        row('buyers', 'Buyers', n('general_user')),
+      ],
+    });
+  }
+
   if (params.action === 'provider-profile') {
     if (!dbUser.is_admin && (!dbUser.role || !PROVIDER_ROLES.includes(dbUser.role))) {
       return NextResponse.json({ error: 'Only service providers and builders have a provider profile' }, { status: 403 });

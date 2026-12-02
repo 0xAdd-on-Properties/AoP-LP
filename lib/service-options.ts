@@ -32,10 +32,20 @@ export const TRADES = [
   { value: 'manpower_supply', label: 'Manpower Supply (Men & Women)', hint: 'Helpers, site labour, service staff' },
 ] as const;
 
-export const TRADE_VALUES: string[] = TRADES.map((t) => t.value);
+// Professions providers can declare on their profile but that aren't one-tap /services tiles.
+export const PROVIDER_ONLY_TRADES = [
+  { value: 'architect', label: 'Architect / Planner', hint: 'Plans, approvals, elevations, Vastu' },
+] as const;
+
+export const PROVIDER_TRADE_OPTIONS: readonly { value: string; label: string; hint: string }[] = [
+  ...TRADES,
+  ...PROVIDER_ONLY_TRADES,
+];
+
+export const TRADE_VALUES: string[] = PROVIDER_TRADE_OPTIONS.map((t) => t.value);
 
 export function tradeLabel(value: string): string {
-  return TRADES.find((t) => t.value === value)?.label ?? value.replace(/_/g, ' ');
+  return PROVIDER_TRADE_OPTIONS.find((t) => t.value === value)?.label ?? value.replace(/_/g, ' ');
 }
 
 // Public enquiry line, same numbers already listed in the site footer.

@@ -7,7 +7,13 @@ import StandardNavbar from '../components/StandardNavbar';
 import Footer from '../components/Footer';
 import { SERVICE_CITIES } from '../../lib/service-options';
 
-export default function TopArchitects() {
+export default function TopArchitects({
+  listedSection = null,
+  listedCount = 0,
+}: {
+  listedSection?: React.ReactNode;
+  listedCount?: number;
+}) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -51,8 +57,17 @@ export default function TopArchitects() {
           </p>
         </div>
 
+        {listedCount > 0 && (
+          <div className="mb-12">
+            <h2 className="text-xl font-bold text-[#1d1d1f] mb-4">Architects we work with</h2>
+            {listedSection}
+          </div>
+        )}
+
         <div className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 mb-16">
-          <h2 className="text-xl font-bold text-[#1d1d1f] mb-2">We're onboarding architects now</h2>
+          <h2 className="text-xl font-bold text-[#1d1d1f] mb-2">
+            {listedCount > 0 ? 'More architects are joining' : "We're onboarding architects now"}
+          </h2>
           <p className="text-[#6e6e73] leading-relaxed max-w-2xl mb-5">
             We're building the network city by city, starting with Rajahmundry and Hyderabad. Each architect is checked for
             Council of Architecture registration, the ability to handle municipal plan approvals, and completed residential

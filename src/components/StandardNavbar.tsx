@@ -17,6 +17,7 @@ const StandardNavbar = () => {
   const app = useStackApp();
   const [selfInfo, setSelfInfo] = useState<{ role: string | null; is_admin: boolean } | null>(null);
   const [viewAs, setViewAsState] = useState<string | null>(null);
+  const [network, setNetwork] = useState<{ key: string; label: string; onboarded: number }[] | null>(null);
 
   useEffect(() => {
     const sync = () => setViewAsState(getViewAs());
@@ -38,6 +39,9 @@ const StandardNavbar = () => {
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) setSelfInfo(data);
+        // Network headcounts for the account menu (non-critical).
+        const netRes = await fetch('/api/user/network', { headers: authHeaders });
+        if (netRes.ok && !cancelled) setNetwork((await netRes.json()).network);
       } catch {
         // Non-critical: nav just falls back to the default link set.
       }
@@ -234,6 +238,20 @@ const StandardNavbar = () => {
                     <>
                       <div className="px-4 py-2.5 text-[#1d1d1f] text-sm font-medium border-b border-black/5 truncate">
                         {user.displayName || user.primaryEmail}
+                      </div>
+                      <div className="px-4 pt-3 pb-2 border-b border-black/5">
+                        <Link href="/network" className="flex items-center justify-between text-sm font-semibold text-[#1d1d1f] hover:text-emerald-700 transition-colors" onClick={closeDropdowns}>
+                          My AoP Network <span className="text-xs font-medium text-emerald-700">View all</span>
+                        </Link>
+                        <div className="mt-2 grid grid-flow-col grid-rows-3 gap-x-5 gap-y-1">
+                          {(network ?? []).map((g) => (
+                            <Link key={g.key} href={`/network#${g.key}`} onClick={closeDropdowns} className="flex items-center justify-between text-xs text-[#6e6e73] hover:text-[#1d1d1f]">
+                              <span className="truncate">{g.label}</span>
+                              <span className="font-semibold text-[#1d1d1f] ml-2">{g.onboarded}</span>
+                            </Link>
+                          ))}
+                          {network === null && <span className="col-span-2 text-xs text-[#86868b]">Loading...</span>}
+                        </div>
                       </div>
                       <Link href="/dashboard/properties" className="block px-4 py-2.5 text-[#1d1d1f]/80 hover:bg-black/5 hover:text-[#1d1d1f] transition-colors duration-150 text-sm" onClick={closeDropdowns}>
                         My Listings

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useStackApp, useUser } from '@hexclave/next';
 import { CheckCircle2, Clock } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
-import { TRADES, SERVICE_CITIES } from '../../lib/service-options';
+import { PROVIDER_TRADE_OPTIONS, SERVICE_CITIES } from '../../lib/service-options';
 
 type Profile = {
   business_name: string;
@@ -207,7 +207,7 @@ export default function ProviderProfile() {
               <h2 className="font-semibold text-[#1d1d1f] mb-1">What do you do?</h2>
               <p className="text-sm text-[#86868b] mb-4">Pick every trade you work in.</p>
               <div className="flex flex-wrap gap-2">
-                {TRADES.map((t) => (
+                {PROVIDER_TRADE_OPTIONS.map((t) => (
                   <Chip key={t.value} active={profile.trades.includes(t.value)} onClick={() => toggle('trades', t.value)}>
                     {t.label}
                   </Chip>

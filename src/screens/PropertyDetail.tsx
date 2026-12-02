@@ -22,7 +22,56 @@ type Property = {
   images: string[] | null;
   features: string[] | null;
   owner_name: string | null;
-  owner_email: string | null;
+};
+
+// Public enquiry form: goes to the admin leads list; the lister's email is never shown.
+const EnquiryForm = ({ property }: { property: Property }) => {
+  const [form, setForm] = useState({ name: '', phone: '', message: '' });
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const input = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-sm text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-emerald-600/30';
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setState('sending');
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lead_type: 'property_enquiry',
+          name: form.name,
+          phone: form.phone,
+          city: property.city,
+          message: `[Property #${property.id}] ${property.title}${form.message ? ' - ' + form.message : ''}`,
+          metadata: { property_id: property.id },
+        }),
+      });
+      if (!res.ok) throw new Error('failed');
+      setState('done');
+    } catch {
+      setState('error');
+    }
+  };
+
+  if (state === 'done') {
+    return <p className="text-sm text-[#1d1d1f] bg-emerald-50 rounded-xl p-4">Thanks. We'll call you back about this property shortly.</p>;
+  }
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={input} />
+      <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone number" inputMode="tel" className={input} />
+      <textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} rows={2} placeholder="Anything we should know? (optional)" className={input} />
+      {state === 'error' && <p className="text-sm text-red-600">Could not send. Please try again.</p>}
+      <button
+        type="submit"
+        disabled={state === 'sending'}
+        className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white py-3 rounded-full font-semibold transition-colors flex items-center justify-center"
+      >
+        <Mail className="w-5 h-5 mr-2" />
+        {state === 'sending' ? 'Sending...' : 'Enquire about this property'}
+      </button>
+    </form>
+  );
 };
 
 const PropertyDetail = () => {
@@ -244,26 +293,18 @@ const PropertyDetail = () => {
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-6">
               <div className="bg-white border border-black/5 rounded-2xl p-6">
-                <h3 className="text-xl font-semibold text-[#1d1d1f] mb-4">Contact Owner</h3>
+                <h3 className="text-xl font-semibold text-[#1d1d1f] mb-4">Enquire</h3>
                 <div className="flex items-center space-x-4 mb-6">
                   <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                     <Home className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-[#1d1d1f] truncate">{property.owner_name || 'Listed owner'}</h4>
-                    <p className="text-sm text-[#6e6e73]">Property Owner</p>
+                    <h4 className="font-semibold text-[#1d1d1f] truncate">Listed by AddonProp</h4>
+                    <p className="text-sm text-[#6e6e73]">We connect you with the owner</p>
                   </div>
                 </div>
                 <div className="space-y-3">
-                  {property.owner_email && (
-                    <a
-                      href={`mailto:${property.owner_email}?subject=${encodeURIComponent(`Inquiry: ${property.title}`)}`}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-full font-semibold transition-colors flex items-center justify-center"
-                    >
-                      <Mail className="w-5 h-5 mr-2" />
-                      Email Owner
-                    </a>
-                  )}
+                  <EnquiryForm property={property} />
                   <a
                     href="/get-a-quote"
                     className="w-full bg-white border border-black/10 hover:bg-black/5 text-[#1d1d1f] py-3 rounded-full font-semibold transition-colors flex items-center justify-center"

@@ -51,6 +51,8 @@ const LEAD_LABEL: Record<string, string> = {
   architect_inquiry: 'Architect',
   mortgage_inquiry: 'Mortgage',
   ecozone_inquiry: 'Ecozone',
+  property_enquiry: 'Property enquiry',
+  provider_enquiry: 'Provider enquiry',
 };
 
 type Supplier = {

@@ -139,6 +139,12 @@ export default function AdminCrm() {
     if (user === null) router.replace('/login');
   }, [user, router]);
 
+  // Deep links such as /admin/crm?persona=architect (from My AoP Network).
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get('persona');
+    if (p) setPersona(p);
+  }, []);
+
   // Debounce the search box.
   useEffect(() => {
     const t = setTimeout(() => setQ(search.trim()), 300);
