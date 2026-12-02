@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStackApp, useUser } from '@hexclave/next';
-import { ArrowLeft, Search, ExternalLink, ShieldCheck, Phone, MapPin, Star, Check } from 'lucide-react';
+import { ArrowLeft, Search, ExternalLink, ShieldCheck, Phone, MapPin, Star, Check, Bookmark, MessageSquare, Trash2 } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
 import { SERVICE_CITIES } from '../../lib/service-options';
 
@@ -29,6 +29,22 @@ type Company = {
   listed: boolean;
   listed_cities: string[];
   notes: string | null;
+  connect_status: string;
+  status_updated_at: string | null;
+  status_updated_by_name: string | null;
+  last_contacted_at: string | null;
+  bookmarked: boolean;
+  comment_count: number;
+  last_comment_at: string | null;
+};
+
+type Comment = {
+  id: number;
+  author_id: number | null;
+  author_name: string;
+  kind: 'note' | 'status';
+  body: string;
+  created_at: string;
 };
 
 type Facets = {
@@ -62,6 +78,30 @@ const STAGE_LABEL: Record<string, string> = {
   ONBOARDED: 'Onboarded',
 };
 
+const CONNECT_LABEL: Record<string, string> = {
+  not_contacted: 'Not contacted',
+  contacted: 'Contacted',
+  in_talks: 'In talks',
+  connected: 'Connected',
+  not_interested: 'Not interested',
+};
+const CONNECT_STYLE: Record<string, string> = {
+  not_contacted: 'bg-black/5 text-[#6e6e73]',
+  contacted: 'bg-blue-50 text-blue-700',
+  in_talks: 'bg-amber-50 text-amber-700',
+  connected: 'bg-emerald-50 text-emerald-700',
+  not_interested: 'bg-red-50 text-red-700',
+};
+
+const ago = (iso: string | null) => {
+  if (!iso) return '';
+  const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago';
+  return new Date(iso).toLocaleDateString();
+};
+
 const PAGE = 50;
 
 export default function AdminCrm() {
@@ -82,6 +122,13 @@ export default function AdminCrm() {
   const [source, setSource] = useState('');
   const [persona, setPersona] = useState('');
   const [listedOnly, setListedOnly] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [meId, setMeId] = useState<number | null>(null);
+  const [openThread, setOpenThread] = useState<number | null>(null);
+  const [threads, setThreads] = useState<Record<number, Comment[]>>({});
+  const [draft, setDraft] = useState('');
+  const [posting, setPosting] = useState(false);
 
   const [editing, setEditing] = useState<number | null>(null);
   const [draftCities, setDraftCities] = useState<string[]>([]);
@@ -107,9 +154,11 @@ export default function AdminCrm() {
       if (source) p.set('source', source);
       if (persona) p.set('persona', persona);
       if (listedOnly) p.set('listed', 'true');
+      if (statusFilter) p.set('status', statusFilter);
+      if (bookmarkedOnly) p.set('bookmarked', 'true');
       return p;
     },
-    [q, section, city, source, persona, listedOnly]
+    [q, section, city, source, persona, listedOnly, statusFilter, bookmarkedOnly]
   );
 
   useEffect(() => {
@@ -132,6 +181,7 @@ export default function AdminCrm() {
         setCompanies(data.companies);
         setTotal(data.total);
         setFacets(data.facets);
+        setMeId(data.me_id ?? null);
         setError(null);
         setAuthorized(true);
       } catch (e) {
@@ -169,6 +219,74 @@ export default function AdminCrm() {
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error || 'Could not save');
     setCompanies((prev) => prev?.map((c) => (c.id === id ? { ...c, ...data.company } : c)) ?? null);
+  };
+
+  const toggleBookmark = async (c: Company) => {
+    try {
+      await patch(c.id, { bookmarked: !c.bookmarked });
+      if (bookmarkedOnly && c.bookmarked) setCompanies((prev) => prev?.filter((x) => x.id !== c.id) ?? null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save');
+    }
+  };
+
+  const changeStatus = async (c: Company, connect_status: string) => {
+    try {
+      await patch(c.id, { connect_status });
+      if (openThread === c.id) await loadThread(c.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save');
+    }
+  };
+
+  const loadThread = async (id: number) => {
+    const authHeaders = await app.getAuthHeaders();
+    const res = await fetch(`/api/admin/crm/companies?comments=${id}`, { headers: authHeaders });
+    if (!res.ok) throw new Error('Could not load comments');
+    const data = await res.json();
+    setThreads((prev) => ({ ...prev, [id]: data.comments }));
+  };
+
+  const toggleThread = async (c: Company) => {
+    if (openThread === c.id) { setOpenThread(null); return; }
+    setOpenThread(c.id);
+    setDraft('');
+    try { await loadThread(c.id); } catch (e) { setError(e instanceof Error ? e.message : 'Could not load comments'); }
+  };
+
+  const addComment = async (c: Company) => {
+    const text = draft.trim();
+    if (!text) return;
+    setPosting(true);
+    try {
+      const authHeaders = await app.getAuthHeaders();
+      const res = await fetch('/api/admin/crm/companies', {
+        method: 'POST',
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company_id: c.id, body: text }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'Could not post');
+      setThreads((prev) => ({ ...prev, [c.id]: [...(prev[c.id] ?? []), data.comment] }));
+      setCompanies((prev) => prev?.map((x) => (x.id === c.id ? { ...x, comment_count: x.comment_count + 1, last_comment_at: data.comment.created_at } : x)) ?? null);
+      setDraft('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not post');
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const deleteComment = async (c: Company, commentId: number) => {
+    try {
+      const authHeaders = await app.getAuthHeaders();
+      const res = await fetch(`/api/admin/crm/companies?comment=${commentId}`, { method: 'DELETE', headers: authHeaders });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || 'Could not delete');
+      setThreads((prev) => ({ ...prev, [c.id]: (prev[c.id] ?? []).filter((x) => x.id !== commentId) }));
+      setCompanies((prev) => prev?.map((x) => (x.id === c.id ? { ...x, comment_count: Math.max(0, x.comment_count - 1) } : x)) ?? null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not delete');
+    }
   };
 
   const openEditor = (c: Company) => {
@@ -278,6 +396,20 @@ export default function AdminCrm() {
             <input type="checkbox" checked={listedOnly} onChange={(e) => setListedOnly(e.target.checked)} className="accent-emerald-600" />
             Listed only
           </label>
+          <label className="inline-flex items-center gap-2 text-sm text-[#1d1d1f] px-1">
+            <input type="checkbox" checked={bookmarkedOnly} onChange={(e) => setBookmarkedOnly(e.target.checked)} className="accent-emerald-600" />
+            My bookmarks
+          </label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="bg-white border border-black/10 rounded-xl px-3 py-2.5 text-sm text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+          >
+            <option value="">Any status</option>
+            {Object.entries(CONNECT_LABEL).map(([v, l]) => (
+              <option key={v} value={v}>{l}</option>
+            ))}
+          </select>
         </div>
 
         {error && (
@@ -401,6 +533,82 @@ export default function AdminCrm() {
                         )}
                       </div>
                     </div>
+
+                    {/* Bookmark, connection status, comments */}
+                    <div className="flex items-center gap-2 flex-wrap mt-3">
+                      <button
+                        onClick={() => toggleBookmark(c)}
+                        title={c.bookmarked ? 'Remove bookmark' : 'Bookmark'}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                          c.bookmarked ? 'bg-amber-100 text-amber-700' : 'bg-[#f5f5f7] text-[#86868b] hover:bg-black/10'
+                        }`}
+                      >
+                        <Bookmark className={`w-3.5 h-3.5 ${c.bookmarked ? 'fill-amber-500' : ''}`} />
+                      </button>
+                      <select
+                        value={c.connect_status}
+                        onChange={(e) => changeStatus(c, e.target.value)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium border-0 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 ${CONNECT_STYLE[c.connect_status] ?? 'bg-black/5'}`}
+                      >
+                        {Object.entries(CONNECT_LABEL).map(([v, l]) => (
+                          <option key={v} value={v}>{l}</option>
+                        ))}
+                      </select>
+                      <button
+                        onClick={() => toggleThread(c)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f5f5f7] text-[#1d1d1f] hover:bg-black/10 transition-colors"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        {c.comment_count > 0 ? `${c.comment_count} comment${c.comment_count === 1 ? '' : 's'}` : 'Comment'}
+                      </button>
+                      <span className="text-xs text-[#86868b]">
+                        {c.status_updated_at
+                          ? `${CONNECT_LABEL[c.connect_status]} · set by ${c.status_updated_by_name ?? 'an admin'} ${ago(c.status_updated_at)}`
+                          : 'No contact logged yet'}
+                        {c.last_comment_at && ` · last comment ${ago(c.last_comment_at)}`}
+                      </span>
+                    </div>
+
+                    {openThread === c.id && (
+                      <div className="mt-3 rounded-xl bg-[#f5f5f7] p-3">
+                        {(threads[c.id] ?? []).length === 0 && (
+                          <p className="text-xs text-[#86868b] mb-2">No comments yet.</p>
+                        )}
+                        <div className="space-y-2 mb-3">
+                          {(threads[c.id] ?? []).map((m) => (
+                            <div key={m.id} className={`text-sm ${m.kind === 'status' ? 'text-[#6e6e73] italic' : 'text-[#1d1d1f]'}`}>
+                              <div className="flex items-center gap-2 text-xs text-[#86868b]">
+                                <span className="font-semibold text-[#1d1d1f] not-italic">{m.author_name}</span>
+                                <span>{ago(m.created_at)}</span>
+                                {m.kind === 'note' && m.author_id === meId && (
+                                  <button onClick={() => deleteComment(c, m.id)} title="Delete your comment" className="text-red-600 hover:text-red-700">
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                              <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <textarea
+                            value={draft}
+                            onChange={(e) => setDraft(e.target.value)}
+                            rows={2}
+                            maxLength={2000}
+                            placeholder="Add a comment, e.g. spoke to owner, wants Hyderabad only..."
+                            className="flex-1 min-w-0 bg-white border border-black/10 rounded-xl px-3 py-2 text-sm text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                          />
+                          <button
+                            onClick={() => addComment(c)}
+                            disabled={posting || !draft.trim()}
+                            className="self-end px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                          >
+                            {posting ? 'Posting...' : 'Post'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {editing === c.id && (
                       <div className="mt-3 rounded-xl bg-[#f5f5f7] p-3">

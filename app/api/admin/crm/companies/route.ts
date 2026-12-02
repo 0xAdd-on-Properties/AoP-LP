@@ -8,6 +8,17 @@ const TWENTY_BASE = process.env.TWENTY_API_BASE_URL || 'http://127.0.0.1:9030';
 const SOURCES = ['laya_dataset', 'google_maps', 'web_research'];
 const PERSONAS = ['supplier', 'architect', 'contractor', 'maintenance', 'labour'];
 const STAGES = ['UNGRADED', 'CONTACTED', 'VERIFIED', 'ONBOARDED'];
+const CONNECT_STATUSES = ['not_contacted', 'contacted', 'in_talks', 'connected', 'not_interested'];
+const CONNECT_LABEL: Record<string, string> = {
+  not_contacted: 'Not contacted',
+  contacted: 'Contacted',
+  in_talks: 'In talks',
+  connected: 'Connected',
+  not_interested: 'Not interested',
+};
+
+const displayName = (u: { display_name: string | null; email: string | null }) =>
+  u.display_name?.trim() || u.email?.split('@')[0] || 'Admin';
 
 const COLUMNS = `id, name, persona, section, categories, city, state, address, phone, website, maps_url,
   rating, review_count, source, source_ref, grade, grade_score, stage, listed, listed_cities, notes`;
@@ -25,11 +36,21 @@ async function requireAdmin(req: NextRequest) {
  * `?live=1` goes straight to Twenty through its read-only endpoint instead.
  */
 export async function GET(req: NextRequest) {
-  const { error } = await requireAdmin(req);
-  if (error) return error;
+  const { error, dbUser } = await requireAdmin(req);
+  if (error || !dbUser) return error!;
 
   const { searchParams } = new URL(req.url);
   if (searchParams.get('live') === '1') return liveFromTwenty(searchParams);
+
+  // Comment thread for one company (oldest first), with who wrote each entry.
+  const commentsFor = Number(searchParams.get('comments'));
+  if (Number.isInteger(commentsFor) && commentsFor > 0) {
+    const comments = await sql`
+      SELECT id, author_id, author_name, kind, body, created_at
+      FROM crm_comments WHERE company_id = ${commentsFor}
+      ORDER BY created_at ASC LIMIT 200`;
+    return NextResponse.json({ comments });
+  }
 
   const q = (searchParams.get('q') ?? '').trim().slice(0, 100);
   const section = searchParams.get('section');
@@ -38,6 +59,8 @@ export async function GET(req: NextRequest) {
   const persona = searchParams.get('persona');
   const stage = searchParams.get('stage');
   const listed = searchParams.get('listed');
+  const status = searchParams.get('status');
+  const bookmarked = searchParams.get('bookmarked');
   const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 50, 1), 100);
   const offset = Math.max(Number(searchParams.get('offset')) || 0, 0);
 
@@ -50,17 +73,28 @@ export async function GET(req: NextRequest) {
   if (persona && PERSONAS.includes(persona)) base.push(`persona = ${add(persona)}`);
   if (stage && STAGES.includes(stage)) base.push(`stage = ${add(stage)}`);
   if (listed === 'true') base.push('listed = TRUE');
+  if (status && CONNECT_STATUSES.includes(status)) base.push(`connect_status = ${add(status)}`);
+  if (bookmarked === 'true') {
+    base.push(`EXISTS (SELECT 1 FROM crm_bookmarks bk WHERE bk.company_id = crm_companies.id AND bk.user_id = ${add(dbUser.id)})`);
+  }
   const whereBase = base.length ? `WHERE ${base.join(' AND ')}` : '';
   const baseParamCount = vals.length; // params used by the filters above (section comes next)
   const whereList = section
     ? `${whereBase ? whereBase + ' AND' : 'WHERE'} section = ${add(section)}`
     : whereBase;
 
+  const listParamCount = vals.length; // params the WHERE clause uses
+  const meParam = add(dbUser.id); // only used by the row query below
   const [rows, totalRows, sections, sources, personas, cities] = await Promise.all([
-    sql.query(`SELECT ${COLUMNS} FROM crm_companies ${whereList}
+    sql.query(`SELECT ${COLUMNS}, connect_status, status_updated_at, last_contacted_at,
+                 (SELECT COALESCE(u.display_name, split_part(u.email, '@', 1)) FROM users u WHERE u.id = crm_companies.status_updated_by) AS status_updated_by_name,
+                 EXISTS (SELECT 1 FROM crm_bookmarks b WHERE b.company_id = crm_companies.id AND b.user_id = ${meParam}) AS bookmarked,
+                 (SELECT COUNT(*)::int FROM crm_comments m WHERE m.company_id = crm_companies.id AND m.kind = 'note') AS comment_count,
+                 (SELECT MAX(m.created_at) FROM crm_comments m WHERE m.company_id = crm_companies.id AND m.kind = 'note') AS last_comment_at
+               FROM crm_companies ${whereList}
                ORDER BY listed DESC, (rating IS NULL), rating DESC NULLS LAST, review_count DESC NULLS LAST, name ASC
                LIMIT ${limit} OFFSET ${offset}`, vals),
-    sql.query(`SELECT COUNT(*)::int AS n FROM crm_companies ${whereList}`, vals),
+    sql.query(`SELECT COUNT(*)::int AS n FROM crm_companies ${whereList}`, vals.slice(0, listParamCount)),
     // Section counts respect every filter except the section itself.
     sql.query(`SELECT section, COUNT(*)::int AS n FROM crm_companies ${whereBase}
                GROUP BY section ORDER BY n DESC`, vals.slice(0, baseParamCount)),
@@ -72,6 +106,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     source: 'db',
+    me_id: dbUser.id,
     companies: rows,
     total: totalRows[0]?.n ?? 0,
     facets: { sections, sources, personas, cities },
@@ -80,12 +115,45 @@ export async function GET(req: NextRequest) {
 
 /** Admin-only: list/unlist a company, choose the cities it is listed in, set stage or notes. */
 export async function PATCH(req: NextRequest) {
-  const { error } = await requireAdmin(req);
-  if (error) return error;
+  const { error, dbUser } = await requireAdmin(req);
+  if (error || !dbUser) return error!;
 
   const body = await req.json().catch(() => null);
   const id = Number(body?.id);
   if (!body || !Number.isInteger(id)) return NextResponse.json({ error: 'id required' }, { status: 400 });
+
+  // Per-admin bookmark.
+  if (typeof body.bookmarked === 'boolean') {
+    if (body.bookmarked) {
+      await sql`INSERT INTO crm_bookmarks (company_id, user_id) VALUES (${id}, ${dbUser.id}) ON CONFLICT DO NOTHING`;
+    } else {
+      await sql`DELETE FROM crm_bookmarks WHERE company_id = ${id} AND user_id = ${dbUser.id}`;
+    }
+    return NextResponse.json({ company: { id, bookmarked: body.bookmarked } });
+  }
+
+  // Connection status: records who set it and when, and leaves a trail in the thread.
+  if (typeof body.connect_status === 'string') {
+    if (!CONNECT_STATUSES.includes(body.connect_status)) {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+    }
+    const touched = body.connect_status !== 'not_contacted' && body.connect_status !== 'not_interested';
+    const rows = await sql`
+      UPDATE crm_companies SET
+        connect_status = ${body.connect_status},
+        status_updated_by = ${dbUser.id},
+        status_updated_at = NOW(),
+        last_contacted_at = CASE WHEN ${touched} THEN NOW() ELSE last_contacted_at END,
+        updated_at = NOW()
+      WHERE id = ${id}
+      RETURNING id, connect_status, status_updated_at, last_contacted_at`;
+    if (!rows[0]) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    const name = displayName(dbUser);
+    await sql`
+      INSERT INTO crm_comments (company_id, author_id, author_name, kind, body)
+      VALUES (${id}, ${dbUser.id}, ${name}, 'status', ${'Status set to ' + CONNECT_LABEL[body.connect_status]})`;
+    return NextResponse.json({ company: { ...rows[0], status_updated_by_name: name } });
+  }
 
   const listed = typeof body.listed === 'boolean' ? body.listed : null;
   const cities: string[] | null = Array.isArray(body.listed_cities)
@@ -114,6 +182,40 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Pick at least one city before listing' }, { status: 400 });
   }
   return NextResponse.json({ company: rows[0] });
+}
+
+/** Admin-only: add a comment to a company. The author is always the signed-in admin. */
+export async function POST(req: NextRequest) {
+  const { error, dbUser } = await requireAdmin(req);
+  if (error || !dbUser) return error!;
+
+  const body = await req.json().catch(() => null);
+  const companyId = Number(body?.company_id);
+  const text = typeof body?.body === 'string' ? body.body.trim().slice(0, 2000) : '';
+  if (!Number.isInteger(companyId) || !text) {
+    return NextResponse.json({ error: 'company_id and a comment are required' }, { status: 400 });
+  }
+  const exists = await sql`SELECT 1 FROM crm_companies WHERE id = ${companyId}`;
+  if (!exists[0]) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  const rows = await sql`
+    INSERT INTO crm_comments (company_id, author_id, author_name, kind, body)
+    VALUES (${companyId}, ${dbUser.id}, ${displayName(dbUser)}, 'note', ${text})
+    RETURNING id, author_id, author_name, kind, body, created_at`;
+  return NextResponse.json({ comment: rows[0] });
+}
+
+/** Admin-only: delete one of your own comments (?comment=<id>). Status entries are a permanent trail. */
+export async function DELETE(req: NextRequest) {
+  const { error, dbUser } = await requireAdmin(req);
+  if (error || !dbUser) return error!;
+
+  const id = Number(new URL(req.url).searchParams.get('comment'));
+  if (!Number.isInteger(id)) return NextResponse.json({ error: 'comment id required' }, { status: 400 });
+  const rows = await sql`
+    DELETE FROM crm_comments WHERE id = ${id} AND author_id = ${dbUser.id} AND kind = 'note' RETURNING id`;
+  if (!rows[0]) return NextResponse.json({ error: 'You can only delete your own comments' }, { status: 403 });
+  return NextResponse.json({ ok: true });
 }
 
 function fieldValue(v: unknown): string {
