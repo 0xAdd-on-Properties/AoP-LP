@@ -3,22 +3,15 @@
 import React from 'react';
 import { useState } from 'react';
 import { Globe, Zap, TreePine, Home } from 'lucide-react';
-import useClickOutside from '../../../hooks/useClickOutside';
+import type { SpecGroup, SpecItem } from './motion/CircularCarousel';
+import PinnedSpecs from './motion/PinnedSpecs';
+import { CORE_SPECIALIZATIONS, EXTENDED_SPECIALIZATIONS } from '../../../../lib/specializations';
+import { useJoinAs } from './useJoinAs';
+import { openEnquiry } from '../../../../lib/enquiry';
+import { TRADES, SERVICE_CITIES } from '../../../../lib/service-options';
 
 const Vision = () => {
-  const [selectedSpecialization, setSelectedSpecialization] = useState<any>(null);
-
-  const specializationModalRef = useClickOutside(() => {
-    setSelectedSpecialization(null);
-  });
-
-  const handleSpecializationClick = (specialization) => {
-    setSelectedSpecialization(specialization);
-  };
-
-  const closeSpecializationModal = () => {
-    setSelectedSpecialization(null);
-  };
+  const joinAs = useJoinAs();
 
   const specializationDetails = {
     "Waste Management Systems": {
@@ -173,42 +166,47 @@ const Vision = () => {
     }
   };
 
+
+  // Only figures the platform can actually back up: counts of what is on the site and in our network.
   const stats = [
-    { number: "50,000+", label: "Sustainable Homes Built", icon: <Home className="w-5 h-5" /> },
-    { number: "2M+", label: "Tons CO2 Offset", icon: <TreePine className="w-5 h-5" /> },
-    { number: "500+", label: "Smart Cities Connected", icon: <Globe className="w-5 h-5" /> },
-    { number: "95%", label: "Energy Independence", icon: <Zap className="w-5 h-5" /> }
+    { number: String(CORE_SPECIALIZATIONS.length + EXTENDED_SPECIALIZATIONS.length), label: 'Specializations we cover', icon: <Home className="w-5 h-5" /> },
+    { number: String(TRADES.length), label: 'Skilled trades you can hire', icon: <Zap className="w-5 h-5" /> },
+    { number: String(SERVICE_CITIES.length), label: 'Cities served across Andhra Pradesh & Telangana', icon: <Globe className="w-5 h-5" /> },
+    { number: '9,900+', label: 'Suppliers and firms mapped across India', icon: <TreePine className="w-5 h-5" /> },
+  ];
+
+  const toItem = (name: string): SpecItem => {
+    const d = (specializationDetails as Record<string, { description: string; services: string[]; benefits: string }>)[name];
+    return d
+      ? { name, description: d.description, services: d.services, benefits: d.benefits }
+      : { name, description: `Tell us what you have in mind for ${name.toLowerCase()} and we'll scope it with you and bring in the right specialists.`, services: [] };
+  };
+
+  const specializationGroups: SpecGroup[] = [
+    { id: 'core', label: 'Core specializations', blurb: 'What we build and install, end to end.', items: CORE_SPECIALIZATIONS.map(toItem) },
+    { id: 'extended', label: 'Extended specializations', blurb: 'Advisory, finance and policy work around the build.', items: EXTENDED_SPECIALIZATIONS.map(toItem) },
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-[#0a0a0a]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Vision Statement */}
-        <div className="max-w-3xl mx-auto text-center mb-16 sm:mb-20">
-          <p className="text-sm font-medium text-emerald-400 mb-4">Our Vision</p>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6 tracking-tight leading-tight">
-            Making India's smart cities and villages an affordable reality
-          </h2>
-
-          <p className="text-lg text-white/60 leading-relaxed">
-            We blend the timeless wisdom of ancient Indian architecture with cutting-edge
-            sustainable technologies to create homes that honor our heritage while
-            protecting our future.
-          </p>
-        </div>
-
-        <div className="max-w-4xl mx-auto bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 mb-16 sm:mb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <section className="bg-[#0a0a0a]">
+      <div className="pt-16 sm:pt-24 pb-4 sm:pb-8"><div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {/* Vision and mission, as one statement */}
+        <div className="max-w-5xl mx-auto bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-10 mb-16 sm:mb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-8 lg:gap-10 items-center">
             <div className="min-w-0">
-              <h3 className="text-xl font-bold text-white mb-3">Our Mission</h3>
-              <p className="text-white font-bold text-base mb-3">We wanna do this with you.</p>
+              <p className="text-sm font-medium text-emerald-400 mb-4">Our vision and mission</p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-5 tracking-tight leading-tight">
+                Making India's smart cities and villages an affordable reality
+              </h2>
+              <p className="text-white/70 leading-relaxed mb-4">
+                We blend the timeless wisdom of ancient Indian architecture with cutting-edge sustainable technologies to create homes that
+                honor our heritage while protecting our future.
+              </p>
+              <p className="text-white font-bold mb-2">We wanna do this with you.</p>
               <p className="text-white/60 text-sm leading-relaxed mb-5">
-                To democratize sustainable living by making eco-friendly, technologically
-                advanced properties accessible to every family in Bharat. We handle the R&D
-                and heavy lifting with advanced technologies, ensuring sustainable housing
-                remains affordable and seamless — but it's only possible if we join hands
-                together, as builders, suppliers, architects, and residents.
+                Our mission is to democratize sustainable living by making eco-friendly, technologically advanced properties accessible to every
+                family in Bharat. We handle the R&D and heavy lifting, but it is only possible if we join hands as builders, suppliers,
+                architects, and residents.
               </p>
               <div className="flex flex-wrap gap-2">
                 <span className="bg-white/10 px-3 py-1.5 rounded-full text-white/80 text-xs font-medium">Ancient Wisdom</span>
@@ -217,7 +215,7 @@ const Vision = () => {
               </div>
             </div>
 
-            <div className="relative rounded-2xl h-48 overflow-hidden min-w-0">
+            <div className="relative rounded-2xl h-64 lg:h-full min-h-[16rem] overflow-hidden min-w-0">
               <img
                 src="https://images.pexels.com/photos/36848903/pexels-photo-36848903.jpeg?auto=compress&cs=tinysrgb&w=600"
                 alt="A family gathered outside their home in an Indian village"
@@ -247,111 +245,14 @@ const Vision = () => {
             </div>
           ))}
         </div>
+      </div></div>
 
-        {/* Specializations */}
-        <div className="mb-12">
-          <h3 className="text-xl font-bold text-white mb-6">Core specializations</h3>
-          <div className="flex flex-wrap gap-2">
-            {[
-              "Waste Management Systems", "Urban Gardens", "Eco-Cooling Corridors",
-              "Hydro & Aquaponic Systems", "Green Corridors", "Renewable Energy Systems",
-              "Bio Pools", "Dome Constructions", "3D Printed Construction", "Sustainable Bricks",
-              "Carbon Sinks", "Ecological Fixturing", "Agroforestry", "Sustainable Village Consulting",
-              "Smart Construction R&D", "Sustainable Materials R&D"
-            ].map((specialization, index) => (
-              <button
-                key={index}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-4 py-2 text-white/80 text-sm transition-colors"
-                onClick={() => handleSpecializationClick(specialization)}
-              >
-                {specialization}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Extended Specializations */}
-        <div className="mb-16 sm:mb-20">
-          <h3 className="text-xl font-bold text-white mb-6">Extended specializations</h3>
-          <div className="flex flex-wrap gap-2">
-            {[
-              "Asset Restoration & Renovation", "Property Tokenization & RWAs", "NPA Management & Recovery",
-              "Carbon Credit Generation", "Sustainable Tourism Development", "Smart City Consulting",
-              "Green Building Certification", "Environmental Impact Assessment",
-              "ESG Compliance & Reporting", "Public Smart Contract Development", "Policy Development & Consulting",
-              "Water Management Systems", "Waste-to-Energy Solutions", "Community Development Programs"
-            ].map((specialization, index) => (
-              <button
-                key={index}
-                className="bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-4 py-2 text-white/80 text-sm transition-colors"
-                onClick={() => handleSpecializationClick(specialization)}
-              >
-                {specialization}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Specialization Details Modal */}
-        {selectedSpecialization && specializationDetails[selectedSpecialization] && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-[#1c1c1e] border border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" ref={specializationModalRef}>
-              <div className="p-6 sm:p-8">
-                <div className="flex items-start justify-between gap-4 mb-6">
-                  <h3 className="text-xl font-bold text-white">{selectedSpecialization}</h3>
-                  <button
-                    onClick={closeSpecializationModal}
-                    className="w-9 h-9 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors flex-shrink-0"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <p className="text-white/70 text-base mb-8 leading-relaxed">
-                  {specializationDetails[selectedSpecialization].description}
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                  <div>
-                    <h4 className="text-sm font-semibold text-white mb-3 uppercase tracking-wide">Our Services</h4>
-                    <ul className="space-y-2.5">
-                      {specializationDetails[selectedSpecialization].services.map((service, idx) => (
-                        <li key={idx} className="text-white/70 text-sm flex items-start gap-3">
-                          <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full mt-2 flex-shrink-0"></div>
-                          <span>{service}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h4 className="text-sm font-semibold text-white mb-3 uppercase tracking-wide">Key Benefits</h4>
-                    <p className="text-white/70 text-sm leading-relaxed">
-                      {specializationDetails[selectedSpecialization].benefits}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button type="button" data-enquire="Get Quote" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
-                    Get Quote
-                  </button>
-                  <button type="button" data-enquire="Schedule Consultation" className="flex-1 bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
-                    Schedule Consultation
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CTA */}
-        <div className="text-center">
-          <button type="button" data-go="/signup" className="bg-emerald-600 hover:bg-emerald-700 px-8 py-3.5 rounded-full font-medium text-white transition-colors text-sm">
-            Join our mission
-          </button>
-        </div>
-      </div>
+      {/* Specializations: pinned, so scroll moves through the cards before the page carries on */}
+      <PinnedSpecs
+        groups={specializationGroups}
+        onEnquire={(name) => openEnquiry(`Specialization: ${name}`)}
+        onJoin={(name) => joinAs('service_provider', name)}
+      />
     </section>
   );
 };

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStackApp, useUser } from '@hexclave/next';
-import { ArrowLeft, Search, ExternalLink, ShieldCheck, Phone, MapPin, Star, Check, Bookmark, MessageSquare, Trash2 } from 'lucide-react';
+import { Plus, X, Rocket, Building2, User, ArrowLeft, Search, ExternalLink, ShieldCheck, Phone, MapPin, Star, Check, Bookmark, MessageSquare, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import StandardNavbar from '../components/StandardNavbar';
 import { cityCoords } from '../../lib/india-cities';
@@ -14,12 +14,14 @@ const IndiaMap = dynamic(() => import('../components/IndiaMap'), {
   ssr: false,
   loading: () => <div className="w-full h-[460px] sm:h-[520px] rounded-2xl bg-[#eef1f4] animate-pulse" />,
 });
-import { SERVICE_CITIES } from '../../lib/service-options';
+import { SERVICE_CITIES, PROVIDER_TRADE_OPTIONS } from '../../lib/service-options';
+import { ALL_SPECIALIZATIONS } from '../../lib/specializations';
 
 type Company = {
   id: number;
   name: string;
   persona: string;
+  entity_type?: string;
   section: string;
   categories: string | null;
   city: string | null;
@@ -79,7 +81,10 @@ const PERSONA_LABEL: Record<string, string> = {
   contractor: 'Contractors',
   maintenance: 'Maintenance',
   labour: 'Labour',
+  skilled_trade: 'Skilled trades',
+  specialization: 'Specializations',
 };
+const ENTITY_LABEL: Record<string, string> = { company: 'Company', person: 'Person', startup: 'Startup' };
 const STAGE_LABEL: Record<string, string> = {
   UNGRADED: 'Ungraded',
   CONTACTED: 'Contacted',
@@ -144,6 +149,38 @@ export default function AdminCrm() {
   const [draftCities, setDraftCities] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const reqId = useRef(0);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [addOpen, setAddOpen] = useState(false);
+  const [dialOpen, setDialOpen] = useState(false);
+  const blankNew = { name: '', entity_type: 'company', persona: 'supplier', section: '', city: '', state: '', phone: '', website: '', address: '', categories: '', notes: '' };
+  const [newCo, setNewCo] = useState(blankNew);
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+
+  const addCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdding(true);
+    setAddError(null);
+    try {
+      const authHeaders = await app.getAuthHeaders();
+      const res = await fetch('/api/admin/crm/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ action: 'create', ...newCo }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || 'Could not add the company');
+      }
+      setAddOpen(false);
+      setNewCo(blankNew);
+      setRefreshKey((k) => k + 1);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : 'Could not add the company');
+    } finally {
+      setAdding(false);
+    }
+  };
 
   useEffect(() => {
     if (user === null) router.replace('/login');
@@ -207,7 +244,7 @@ export default function AdminCrm() {
       }
     };
     void load();
-  }, [user?.id, app, buildParams]);
+  }, [user?.id, app, buildParams, refreshKey]);
 
   const loadMore = async () => {
     if (!companies) return;
@@ -399,7 +436,7 @@ export default function AdminCrm() {
         </div>
         <div className="flex flex-wrap gap-2 mb-4">
           <button onClick={() => setPersona('')} className={chip(persona === '')}>All types</button>
-          {facets?.personas.map((p) => (
+          {[...(facets?.personas ?? []), ...['skilled_trade', 'specialization'].filter((k) => !facets?.personas.some((p) => p.persona === k)).map((k) => ({ persona: k, n: 0 }))].map((p) => (
             <button key={p.persona} onClick={() => setPersona(persona === p.persona ? '' : p.persona)} className={chip(persona === p.persona)}>
               {PERSONA_LABEL[p.persona] ?? p.persona} <span className="opacity-60">{p.n.toLocaleString()}</span>
             </button>
@@ -532,7 +569,7 @@ export default function AdminCrm() {
                             {SOURCE_LABEL[c.source] ?? c.source}
                           </span>
                           <span className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0 bg-black/5 text-[#6e6e73]">
-                            {PERSONA_LABEL[c.persona]?.replace(/s$/, '') ?? c.persona}
+                            {PERSONA_LABEL[c.persona]?.replace(/s$/, '') ?? c.persona}{c.entity_type && c.entity_type !== 'company' ? ` · ${ENTITY_LABEL[c.entity_type]}` : ''}
                           </span>
                           {c.grade && (
                             <span className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0 bg-black/5 text-[#6e6e73]">Grade {c.grade}</span>
@@ -725,6 +762,86 @@ export default function AdminCrm() {
         </div>
         )}
       </main>
+      {/* Floating add button: hover (or tap) to choose what to add */}
+      <div
+        className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2"
+        onMouseEnter={() => setDialOpen(true)}
+        onMouseLeave={() => setDialOpen(false)}
+        onFocus={() => setDialOpen(true)}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDialOpen(false); }}
+      >
+        {dialOpen && (
+          <div className="flex flex-col items-end gap-2 pb-1">
+            {([['startup', 'Startup', Rocket], ['company', 'Company', Building2], ['person', 'Person', User]] as const).map(([kind, label, Icon]) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => { setNewCo({ ...blankNew, entity_type: kind, persona: persona || 'supplier', section: section && persona ? section : '' }); setAddError(null); setAddOpen(true); setDialOpen(false); }}
+                className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-emerald-50 text-[#1d1d1f] border border-black/10 shadow-lg pl-3 pr-4 py-2.5 text-sm font-semibold transition-colors"
+              >
+                <Icon className="w-4 h-4 text-emerald-600" /> Add a {label.toLowerCase()}
+              </button>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setDialOpen((o) => !o)}
+          aria-label="Add to the CRM"
+          aria-expanded={dialOpen}
+          className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white pl-4 pr-5 py-3.5 font-semibold text-sm shadow-xl transition-colors"
+        >
+          <Plus className={`w-5 h-5 transition-transform ${dialOpen ? 'rotate-45' : ''}`} /> Add
+        </button>
+      </div>
+
+      {addOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40" onClick={() => setAddOpen(false)} role="dialog" aria-modal="true">
+          <form onSubmit={addCompany} onClick={(e) => e.stopPropagation()} className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#1d1d1f]">Add a {ENTITY_LABEL[newCo.entity_type].toLowerCase()}</h2>
+                <p className="text-sm text-[#6e6e73]">It starts unlisted. Nothing appears publicly until you list it.</p>
+              </div>
+              <button type="button" onClick={() => setAddOpen(false)} aria-label="Close" className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-[#6e6e73] hover:bg-black/5"><X className="w-4 h-4" /></button>
+            </div>
+            {(() => {
+              const inp = 'w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-sm text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-emerald-600/30';
+              const set = (k: keyof typeof newCo) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setNewCo({ ...newCo, [k]: e.target.value });
+              return (
+                <>
+                  <input required value={newCo.name} onChange={set('name')} placeholder={newCo.entity_type === 'person' ? 'Full name' : newCo.entity_type === 'startup' ? 'Startup name' : 'Company name'} className={inp} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <select value={newCo.persona} onChange={set('persona')} className={inp}>
+                      {['supplier', 'architect', 'contractor', 'skilled_trade', 'specialization'].map((p) => <option key={p} value={p}>{PERSONA_LABEL[p].replace(/s$/, '')}</option>)}
+                    </select>
+                    <input list="crm-sections" value={newCo.section} onChange={set('section')} placeholder={newCo.persona === 'skilled_trade' ? 'Trade (e.g. Plumber)' : newCo.persona === 'specialization' ? 'Specialization' : 'Section'} className={inp} />
+                  </div>
+                  <datalist id="crm-sections">
+                    {(newCo.persona === 'skilled_trade' ? PROVIDER_TRADE_OPTIONS.map((t) => t.label) : newCo.persona === 'specialization' ? ALL_SPECIALIZATIONS : (facets?.sections.map((x) => x.section) ?? [])).map((v) => <option key={v} value={v} />)}
+                  </datalist>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input list="crm-cities" value={newCo.city} onChange={set('city')} placeholder="City" className={inp} />
+                    <input value={newCo.state} onChange={set('state')} placeholder="State" className={inp} />
+                  </div>
+                  <datalist id="crm-cities">{facets?.cities.map((c) => <option key={c.city} value={c.city} />)}</datalist>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input value={newCo.phone} onChange={set('phone')} placeholder="Phone" inputMode="tel" className={inp} />
+                    <input value={newCo.website} onChange={set('website')} placeholder="Website" className={inp} />
+                  </div>
+                  <input value={newCo.address} onChange={set('address')} placeholder="Address" className={inp} />
+                  <input value={newCo.categories} onChange={set('categories')} placeholder="What they supply or do" className={inp} />
+                  <textarea value={newCo.notes} onChange={set('notes')} rows={2} placeholder="Notes (optional)" className={inp} />
+                </>
+              );
+            })()}
+            {addError && <p className="text-sm text-red-600">{addError}</p>}
+            <button type="submit" disabled={adding} className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white py-3 rounded-full font-semibold transition-colors">
+              {adding ? 'Adding...' : `Add ${ENTITY_LABEL[newCo.entity_type].toLowerCase()}`}
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

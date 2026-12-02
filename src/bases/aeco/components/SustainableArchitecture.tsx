@@ -15,22 +15,11 @@ import {
   Globe,
   Shield
 } from 'lucide-react';
-import useClickOutside from '../../../hooks/useClickOutside';
+import WheelCarousel, { type WheelItem } from './motion/WheelCarousel';
+import { useJoinAs } from './useJoinAs';
 
 const SustainableArchitecture = () => {
-  const [selectedPrinciple, setSelectedPrinciple] = useState<any>(null);
-
-  const principleModalRef = useClickOutside(() => {
-    setSelectedPrinciple(null);
-  });
-
-  const handlePrincipleClick = (principle) => {
-    setSelectedPrinciple(principle);
-  };
-
-  const closePrincipleModal = () => {
-    setSelectedPrinciple(null);
-  };
+  const joinAs = useJoinAs();
 
   const principles = [
     {
@@ -251,115 +240,67 @@ const SustainableArchitecture = () => {
     }
   ];
 
-  return (
-    <section id="rail-architecture" className="py-16 sm:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="max-w-3xl mb-12 sm:mb-16">
-          <p className="text-sm font-medium text-emerald-600 mb-3">Sustainable Architecture</p>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1d1d1f] mb-4 tracking-tight">
-            Principles of sustainable design
-          </h2>
-          <p className="text-lg text-[#6e6e73] leading-relaxed">
-            Sustainable architecture minimizes the environmental impact of buildings through
-            improved efficiency and moderation in the use of materials, energy, development
-            space, and the ecosystem at large.
-          </p>
-        </div>
+  const items: WheelItem[] = principles.map((p) => ({ key: p.title, title: p.title, subtitle: p.description, icon: p.icon }));
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-black/5 rounded-2xl overflow-hidden border border-black/5">
-          {principles.map((principle, index) => (
-            <div
-              key={index}
-              className="group bg-white hover:bg-[#f5f5f7] transition-colors p-6 cursor-pointer min-w-0"
-              onClick={() => handlePrincipleClick(principle)}
-            >
-              <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mb-4 text-emerald-600">
-                {principle.icon}
-              </div>
-              <h3 className="text-base font-semibold text-[#1d1d1f] mb-1.5">
-                {principle.title}
-              </h3>
-              <p className="text-sm text-[#6e6e73] leading-relaxed">
-                {principle.description}
-              </p>
-            </div>
+  const renderDetail = (_item: WheelItem, i: number) => {
+    const p = principles[i];
+    return (
+      <div className="min-w-0">
+        <h3 className="text-2xl font-bold text-[#1d1d1f] leading-tight">{p.title}</h3>
+        <p className="text-emerald-700 font-medium text-sm mt-1 mb-3">{p.description}</p>
+        <p className="text-[#424245] text-sm leading-relaxed mb-4">{p.details.overview}</p>
+
+        <h4 className="text-xs font-semibold text-[#1d1d1f] uppercase tracking-wide mb-2">Key strategies</h4>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1.5 mb-4">
+          {p.details.strategies.map((strategy) => (
+            <li key={strategy} className="text-sm text-[#1d1d1f] flex items-start gap-2.5">
+              <span className="w-1.5 h-1.5 bg-emerald-600 rounded-full mt-2 shrink-0" />
+              <span>{strategy}</span>
+            </li>
           ))}
+        </ul>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div>
+            <h4 className="text-xs font-semibold text-[#1d1d1f] uppercase tracking-wide mb-1">Benefits</h4>
+            <p className="text-sm text-[#6e6e73] leading-relaxed">{p.details.benefits}</p>
+          </div>
+          <div>
+            <h4 className="text-xs font-semibold text-[#1d1d1f] uppercase tracking-wide mb-1">Where it applies</h4>
+            <p className="text-sm text-[#6e6e73] leading-relaxed">{p.details.applications}</p>
+          </div>
         </div>
 
-        {/* Principle Details Modal */}
-        {selectedPrinciple && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white border border-black/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" ref={principleModalRef}>
-              <div className="relative">
-                <div className="p-6 sm:p-8 border-b border-black/5 relative">
-                  <button
-                    onClick={closePrincipleModal}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 bg-black/5 hover:bg-black/10 rounded-full flex items-center justify-center text-[#1d1d1f] transition-colors"
-                  >
-                    ✕
-                  </button>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" data-enquire={`Apply this principle: ${p.title}`} className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 rounded-full font-semibold text-white transition-colors text-sm">
+            Use this in my project
+          </button>
+          <button type="button" onClick={() => joinAs('service_provider', p.title)} className="flex-1 border border-black/10 hover:bg-white px-5 py-2.5 rounded-full font-semibold text-[#1d1d1f] transition-colors text-sm">
+            I design this, join as a pro
+          </button>
+        </div>
+      </div>
+    );
+  };
 
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 flex-shrink-0">
-                      {selectedPrinciple.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-xl sm:text-2xl font-bold text-[#1d1d1f]">{selectedPrinciple.title}</h3>
-                      <p className="text-[#6e6e73] text-sm sm:text-base">{selectedPrinciple.description}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 sm:p-8">
-                  <div className="mb-8">
-                    <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Overview</h4>
-                    <p className="text-[#1d1d1f] text-base leading-relaxed">{selectedPrinciple.details.overview}</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Key Strategies</h4>
-                      <ul className="space-y-2.5">
-                        {selectedPrinciple.details.strategies.map((strategy, idx) => (
-                          <li key={idx} className="text-[#1d1d1f] text-sm flex items-start gap-3">
-                            <div className="w-1.5 h-1.5 bg-emerald-600 rounded-full mt-2 flex-shrink-0"></div>
-                            <span>{strategy}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Applications</h4>
-                      <p className="text-[#6e6e73] text-sm leading-relaxed mb-6">{selectedPrinciple.details.applications}</p>
-
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Benefits</h4>
-                      <p className="text-[#6e6e73] text-sm leading-relaxed">{selectedPrinciple.details.benefits}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button type="button" data-enquire="Implement This Principle" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
-                      Implement This Principle
-                    </button>
-                    <button type="button" data-enquire="Schedule Consultation" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
-                      Schedule Consultation
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Bottom CTA */}
-        <div className="mt-12 sm:mt-16">
+  return (
+    <>
+      <WheelCarousel
+        id="rail-architecture"
+        items={items}
+        eyebrow="Sustainable Architecture"
+        heading={<>Principles of <span className="text-emerald-600">sustainable design</span></>}
+        intro="Turn the wheel with your scroll. Each principle opens up what it means in practice and how you can use it, or offer it."
+        renderDetail={renderDetail}
+      />
+      <div className="bg-white pb-16 sm:pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <button type="button" data-go="/eco" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
             Explore sustainable architecture solutions
           </button>
         </div>
       </div>
-    </section>
+    </>
   );
 };
 

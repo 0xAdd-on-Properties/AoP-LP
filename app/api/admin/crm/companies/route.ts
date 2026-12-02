@@ -6,7 +6,8 @@ export const maxDuration = 30;
 const TWENTY_BASE = process.env.TWENTY_API_BASE_URL || 'http://127.0.0.1:9030';
 
 const SOURCES = ['laya_dataset', 'google_maps', 'web_research'];
-const PERSONAS = ['supplier', 'architect', 'contractor', 'maintenance', 'labour'];
+const PERSONAS = ['supplier', 'architect', 'contractor', 'maintenance', 'labour', 'skilled_trade', 'specialization'];
+const ENTITY_TYPES = ['company', 'person', 'startup'];
 const STAGES = ['UNGRADED', 'CONTACTED', 'VERIFIED', 'ONBOARDED'];
 const CONNECT_STATUSES = ['not_contacted', 'contacted', 'in_talks', 'connected', 'not_interested'];
 const CONNECT_LABEL: Record<string, string> = {
@@ -20,7 +21,7 @@ const CONNECT_LABEL: Record<string, string> = {
 const displayName = (u: { display_name: string | null; email: string | null }) =>
   u.display_name?.trim() || u.email?.split('@')[0] || 'Admin';
 
-const COLUMNS = `id, name, persona, section, categories, city, state, address, phone, website, maps_url,
+const COLUMNS = `id, name, entity_type, persona, section, categories, city, state, address, phone, website, maps_url,
   rating, review_count, source, source_ref, grade, grade_score, stage, listed, listed_cities, notes`;
 
 async function requireAdmin(req: NextRequest) {
@@ -208,6 +209,32 @@ export async function POST(req: NextRequest) {
   if (error || !dbUser) return error!;
 
   const body = await req.json().catch(() => null);
+
+  // Add a company by hand: it starts unlisted, so nothing shows publicly until it is listed.
+  if (body?.action === 'create') {
+    const clean = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
+    const name = clean(body.name, 200);
+    if (!name) return NextResponse.json({ error: 'A company name is required' }, { status: 400 });
+    const persona = PERSONAS.includes(body.persona) ? body.persona : 'supplier';
+    const section = clean(body.section, 80) ?? 'Other';
+    const phone = clean(body.phone, 40);
+    const website = clean(body.website, 300);
+    const city = clean(body.city, 80);
+    const state = clean(body.state, 80);
+    const address = clean(body.address, 300);
+    const categories = clean(body.categories, 300);
+    const notes = clean(body.notes, 2000);
+    const entityType = ENTITY_TYPES.includes(body.entity_type) ? body.entity_type : 'company';
+    const externalId = `manual:${crypto.randomUUID()}`;
+    const rows = await sql`
+      INSERT INTO crm_companies (external_id, name, entity_type, persona, section, categories, city, state, address, phone, website, source, source_ref, notes)
+      VALUES (${externalId}, ${name}, ${entityType}, ${persona}, ${section}, ${categories}, ${city}, ${state}, ${address}, ${phone}, ${website},
+              'web_research', ${'Added by ' + displayName(dbUser)}, ${notes})
+      RETURNING id`.catch(() => null);
+    if (!rows) return NextResponse.json({ error: 'Could not add the company' }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  }
+
   const companyId = Number(body?.company_id);
   const text = typeof body?.body === 'string' ? body.body.trim().slice(0, 2000) : '';
   if (!Number.isInteger(companyId) || !text) {

@@ -24,22 +24,11 @@ import {
   Building2,
   Sparkles
 } from 'lucide-react';
-import useClickOutside from '../../../hooks/useClickOutside';
+import OrbitGallery, { type OrbitItem } from './motion/OrbitGallery';
+import FeatureModal from './FeatureModal';
 
 const Features = () => {
   const [selectedFeature, setSelectedFeature] = useState<any>(null);
-
-  const featureModalRef = useClickOutside(() => {
-    setSelectedFeature(null);
-  });
-
-  const handleFeatureClick = (feature) => {
-    setSelectedFeature(feature);
-  };
-
-  const closeFeatureModal = () => {
-    setSelectedFeature(null);
-  };
 
   const features = [
     {
@@ -265,125 +254,82 @@ const Features = () => {
     }
   ];
 
-  return (
+  const orbitItems: OrbitItem[] = features.map((f) => ({
+    key: f.title,
+    title: f.title,
+    subtitle: f.description,
+    image: f.image,
+    icon: f.icon,
+  }));
+
+  // Phones and small tablets keep the simple swipeable row.
+  const mobileScroller = (
     <section id="rail-innovations" className="py-16 sm:py-24 bg-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="max-w-2xl mb-12 sm:mb-16">
+        <div className="max-w-2xl mb-10">
           <p className="text-sm font-medium text-emerald-600 mb-3">Sustainable Innovations</p>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1d1d1f] mb-4 tracking-tight">
-            Technologies that transform living
+          <h2 className="text-3xl sm:text-4xl font-bold text-[#1d1d1f] mb-4 tracking-tight">
+            Technologies that <span className="text-emerald-600">transform living</span>
           </h2>
           <p className="text-lg text-[#6e6e73] leading-relaxed">
-            Ancient wisdom meets cutting-edge technology in sustainable real estate
-            solutions for modern Bharat.
+            Ancient wisdom meets cutting-edge technology in sustainable real estate solutions for modern Bharat.
           </p>
         </div>
-
         <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {features.map((feature, index) => (
-            <div
+            <button
+              type="button"
               key={index}
-              className="group relative shrink-0 w-64 sm:w-72 aspect-[3/4] rounded-3xl overflow-hidden cursor-pointer snap-start"
-              onClick={() => handleFeatureClick(feature)}
+              className="group relative shrink-0 w-64 sm:w-72 aspect-[3/4] rounded-3xl overflow-hidden cursor-pointer snap-start text-left"
+              onClick={() => setSelectedFeature(feature)}
             >
-              <img
-                src={feature.image}
-                alt={feature.title}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+              <img src={feature.image} alt={feature.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-              <div className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center text-white [&>svg]:w-4 [&>svg]:h-4">
-                {feature.icon}
-              </div>
+              <div className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center text-white [&>svg]:w-4 [&>svg]:h-4">{feature.icon}</div>
               <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="text-white font-semibold text-lg mb-1 leading-snug">
-                  {feature.title}
-                </h3>
-                <p className="text-white/70 text-sm leading-snug line-clamp-2">
-                  {feature.description}
-                </p>
+                <h3 className="text-white font-semibold text-lg mb-1 leading-snug">{feature.title}</h3>
+                <p className="text-white/70 text-sm leading-snug line-clamp-2">{feature.description}</p>
               </div>
-            </div>
+            </button>
           ))}
         </div>
         <p className="text-[#86868b] text-sm mt-3 sm:hidden">Swipe to explore →</p>
-
-        {/* Feature Details Modal */}
-        {selectedFeature && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white border border-black/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" ref={featureModalRef}>
-              <div className="relative">
-                {/* Header */}
-                <div className="p-6 sm:p-8 border-b border-black/5 relative">
-                  <button
-                    onClick={closeFeatureModal}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 bg-black/5 hover:bg-black/10 rounded-full flex items-center justify-center text-[#1d1d1f] transition-colors"
-                  >
-                    ✕
-                  </button>
-
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 [&>svg]:w-6 [&>svg]:h-6 flex-shrink-0">
-                      {selectedFeature.icon}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-xl sm:text-2xl font-bold text-[#1d1d1f]">{selectedFeature.title}</h3>
-                      <p className="text-[#6e6e73] text-sm sm:text-base">{selectedFeature.description}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="p-6 sm:p-8">
-                  <div className="mb-8">
-                    <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Overview</h4>
-                    <p className="text-[#1d1d1f] text-base leading-relaxed">{selectedFeature.details.overview}</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Key Features</h4>
-                      <ul className="space-y-2.5">
-                        {selectedFeature.details.features.map((feature, idx) => (
-                          <li key={idx} className="text-[#1d1d1f] text-sm flex items-start gap-3">
-                            <div className="w-1.5 h-1.5 bg-emerald-600 rounded-full mt-2 flex-shrink-0"></div>
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Process Flow</h4>
-                      <p className="text-[#6e6e73] text-sm leading-relaxed mb-6">{selectedFeature.details.process}</p>
-
-                      <h4 className="text-sm font-semibold text-[#1d1d1f] mb-3 uppercase tracking-wide">Benefits</h4>
-                      <p className="text-[#6e6e73] text-sm leading-relaxed">{selectedFeature.details.benefits}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button type="button" data-enquire="Get Started" className="flex-1 bg-emerald-600 hover:bg-emerald-700 px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
-                      Get Started
-                    </button>
-                    <button type="button" data-enquire="Schedule Consultation" className="flex-1 border border-black/10 hover:bg-black/5 px-6 py-3 rounded-full font-medium text-[#1d1d1f] transition-colors text-sm">
-                      Schedule Consultation
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Bottom CTA */}
-        <div className="mt-12 sm:mt-16">
-          <button type="button" data-go="/sustainable-technologies-marketplace" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
-            Explore all technologies
-          </button>
-        </div>
       </div>
     </section>
+  );
+
+  const homeCenter = (
+    <div className="relative w-48 h-48 xl:w-56 xl:h-56">
+      <div className="absolute -inset-6 rounded-full border border-emerald-600/15" />
+      <div className="absolute -inset-12 rounded-full border border-emerald-600/10" />
+      <img src="/images/homes/hero-courtyard-house.png" alt="A sustainable courtyard home" className="w-full h-full rounded-full object-cover shadow-2xl ring-4 ring-white" />
+      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 shadow-md whitespace-nowrap">
+        <Home className="w-3.5 h-3.5" /> Your sustainable home
+      </span>
+    </div>
+  );
+
+  return (
+    <>
+      <OrbitGallery
+        id="rail-innovations"
+        items={orbitItems}
+        center={homeCenter}
+        eyebrow="Sustainable Innovations"
+        heading={<>Technologies that <span className="text-emerald-600">transform living</span></>}
+        intro="Everything that goes into a sustainable home, circling the home itself. Scroll to turn the ring, tap one to explore."
+        onOpen={(i) => setSelectedFeature(features[i])}
+        fallback={mobileScroller}
+      />
+
+      {selectedFeature && <FeatureModal feature={selectedFeature} onClose={() => setSelectedFeature(null)} />}
+
+      <div className="bg-white pb-16 sm:pb-24 text-center">
+        <button type="button" data-go="/sustainable-technologies-marketplace" className="bg-[#1d1d1f] hover:bg-black px-6 py-3 rounded-full font-medium text-white transition-colors text-sm">
+          Explore all technologies
+        </button>
+      </div>
+    </>
   );
 };
 

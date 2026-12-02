@@ -20,19 +20,32 @@ export type PublicProperty = {
 
 export const PROPERTY_TYPES = ['villa', 'apartment', 'house', 'plot', 'commercial', 'builder_floor'] as const;
 
+/** Broad groups used by the hero search: regular properties are first-class, not hidden behind "sustainable". */
+export const PROPERTY_KINDS: Record<string, { label: string; types: string[] }> = {
+  residential: { label: 'Residential', types: ['apartment', 'villa', 'house', 'builder_floor'] },
+  plots: { label: 'Plots & land', types: ['plot'] },
+  commercial: { label: 'Commercial', types: ['commercial'] },
+};
+
 export async function getActiveProperties(opts: {
   listing_type: 'buy' | 'rent';
   city?: string;
   property_type?: string;
+  kind?: string;
+  q?: string;
 }): Promise<PublicProperty[]> {
-  const type = opts.property_type && (PROPERTY_TYPES as readonly string[]).includes(opts.property_type) ? opts.property_type : null;
+  const single = opts.property_type && (PROPERTY_TYPES as readonly string[]).includes(opts.property_type) ? [opts.property_type] : null;
+  const types: string[] | null = opts.kind && PROPERTY_KINDS[opts.kind] ? PROPERTY_KINDS[opts.kind].types : single;
   const city = opts.city?.trim().slice(0, 80) || null;
+  const text = opts.q?.trim().slice(0, 80) || null;
+  const pattern = text ? `%${text}%` : null;
   const rows = await sql`
     SELECT id, title, price, city, locality, property_type, listing_type, bedrooms, bathrooms, area_sqft, images
     FROM properties
     WHERE status = 'active' AND listing_type = ${opts.listing_type}
       AND (${city}::text IS NULL OR UPPER(city) = UPPER(${city}))
-      AND (${type}::text IS NULL OR property_type = ${type})
+      AND (${types}::text[] IS NULL OR property_type = ANY(${types}::text[]))
+      AND (${pattern}::text IS NULL OR title ILIKE ${pattern} OR locality ILIKE ${pattern} OR city ILIKE ${pattern})
     ORDER BY created_at DESC
     LIMIT 60`;
   return rows as PublicProperty[];

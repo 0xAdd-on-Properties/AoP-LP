@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStackApp } from '@hexclave/next';
+import { getIntent, clearIntent, type Intent } from '../../lib/intent';
 import { User, TrendingUp, Handshake, Building2, PackageSearch, HardHat, Home } from 'lucide-react';
 
 const ROLES = [
@@ -56,6 +57,16 @@ export default function Onboarding() {
   const [selected, setSelected] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [intent, setIntentState] = useState<Intent | null>(null);
+
+  // If the visitor arrived from a "join as a provider" button, preselect that role for them.
+  useEffect(() => {
+    const i = getIntent();
+    if (i && ROLES.some((r) => r.id === i.role)) {
+      setIntentState(i);
+      setSelected(i.role);
+    }
+  }, []);
 
   const handleContinue = async () => {
     if (!selected) return;
@@ -78,6 +89,7 @@ export default function Onboarding() {
         investor: '/buy',
         general_user: '/buy',
       };
+      clearIntent();
       router.replace(landing[selected] ?? '/');
     } catch {
       setError('Something went wrong. Please try again.');
@@ -91,6 +103,12 @@ export default function Onboarding() {
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-[#1d1d1f] mb-2">What brings you to AddonProp?</h1>
           <p className="text-[#6e6e73]">Pick the option that fits best — you can always update this later.</p>
+          {intent && (
+            <p className="mt-4 inline-block bg-emerald-50 text-emerald-800 text-sm rounded-full px-4 py-1.5">
+              You were looking at <span className="font-semibold">{intent.topic}</span>, so we've picked{' '}
+              <span className="font-semibold">{ROLES.find((r) => r.id === intent.role)?.title}</span> for you. Change it if that's not right.
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

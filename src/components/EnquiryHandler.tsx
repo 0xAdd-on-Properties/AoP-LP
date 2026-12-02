@@ -33,8 +33,17 @@ export default function EnquiryHandler() {
         setState('idle');
       }
     };
+    const onEvent = (e: Event) => {
+      pageRef.current = window.location.pathname;
+      setTopic(String((e as CustomEvent).detail ?? 'Enquiry'));
+      setState('idle');
+    };
     document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    window.addEventListener('aop-enquire', onEvent);
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('aop-enquire', onEvent);
+    };
   }, [router]);
 
   useEffect(() => {

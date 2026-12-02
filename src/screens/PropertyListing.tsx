@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Bed, Bath, Square, MapPin, ImageOff, ArrowRight } from 'lucide-react';
 import StandardNavbar from '../components/StandardNavbar';
 import Footer from '../components/Footer';
-import { PROPERTY_TYPES, type PublicProperty } from '../../lib/public-listings';
+import { PROPERTY_TYPES, PROPERTY_KINDS, type PublicProperty } from '../../lib/public-listings';
 
 type Props = {
   kind: 'buy' | 'rent';
@@ -10,6 +10,8 @@ type Props = {
   cities: string[];
   activeCity?: string;
   activeType?: string;
+  activeKind?: string;
+  q?: string;
 };
 
 const formatPrice = (p: string | number, kind: 'buy' | 'rent') => {
@@ -21,13 +23,16 @@ const formatPrice = (p: string | number, kind: 'buy' | 'rent') => {
 
 const label = (t: string) => t.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
 
-export default function PropertyListing({ kind, properties, cities, activeCity, activeType }: Props) {
+export default function PropertyListing({ kind, properties, cities, activeCity, activeType, activeKind, q }: Props) {
   const base = `/${kind}`;
-  const href = (city?: string, type?: string) => {
-    const q = new URLSearchParams();
-    if (city) q.set('city', city);
-    if (type) q.set('type', type);
-    const s = q.toString();
+  // Builds a filter link that keeps the other filters. Choosing a specific type replaces a broad kind.
+  const href = (city?: string, type?: string, group?: string, keepQ = true) => {
+    const p = new URLSearchParams();
+    if (city) p.set('city', city);
+    if (type) p.set('type', type);
+    if (group) p.set('kind', group);
+    if (keepQ && q) p.set('q', q);
+    const s = p.toString();
     return s ? `${base}?${s}` : base;
   };
   const chip = (active: boolean) =>
@@ -47,16 +52,27 @@ export default function PropertyListing({ kind, properties, cities, activeCity, 
           Listings are verified with the owner by our team before they go live.
         </p>
 
+        {q && (
+          <p className="text-sm text-[#6e6e73] mb-4">
+            Showing results for <span className="font-semibold text-[#1d1d1f]">"{q}"</span>{' '}
+            <Link href={href(activeCity, activeType, activeKind, false)} className="text-emerald-700 font-medium hover:underline">Clear search</Link>
+          </p>
+        )}
         <div className="flex flex-wrap gap-2 mb-3">
-          <Link href={href(undefined, activeType)} className={chip(!activeCity)}>All cities</Link>
+          <Link href={href(undefined, activeType, activeKind)} className={chip(!activeCity)}>All cities</Link>
           {cities.map((c) => (
-            <Link key={c} href={href(c, activeType)} className={chip(activeCity?.toLowerCase() === c.toLowerCase())}>{c}</Link>
+            <Link key={c} href={href(c, activeType, activeKind)} className={chip(activeCity?.toLowerCase() === c.toLowerCase())}>{c}</Link>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2 mb-3">
+          <Link href={href(activeCity)} className={chip(!activeKind && !activeType)}>All properties</Link>
+          {Object.entries(PROPERTY_KINDS).map(([k, v]) => (
+            <Link key={k} href={href(activeCity, undefined, k)} className={chip(activeKind === k)}>{v.label}</Link>
           ))}
         </div>
         <div className="flex flex-wrap gap-2 mb-8">
-          <Link href={href(activeCity)} className={chip(!activeType)}>All types</Link>
           {PROPERTY_TYPES.map((t) => (
-            <Link key={t} href={href(activeCity, t)} className={chip(activeType === t)}>{label(t)}</Link>
+            <Link key={t} href={href(activeCity, t)} className={chip(activeType === t && !activeKind)}>{label(t)}</Link>
           ))}
         </div>
 
