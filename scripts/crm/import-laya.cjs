@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { classify } = require('./sections.cjs');
+const { canonicalCity } = require('./cities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');
@@ -66,7 +67,7 @@ function exportFromTwenty() {
       name: b.map((r) => clean(r.name) || '(unnamed)'),
       section: b.map((r) => classify(r.cats, 'supplier')),
       categories: b.map((r) => clean(r.cats)),
-      city: b.map((r) => titleCase(clean(r.city))),
+      city: b.map((r) => canonicalCity(clean(r.city))),
       state: b.map((r) => clean(r.state)),
       address: b.map((r) => clean(r.street)),
       website: b.map((r) => clean(r.domain)),

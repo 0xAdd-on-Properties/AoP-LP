@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { classify } = require('./sections.cjs');
+const { canonicalCity } = require('./cities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');
@@ -62,7 +63,7 @@ const cleanWeb = (w) => {
     const persona = isArchitect(name, type || '') ? 'architect' : 'contractor';
     rows.push({
       external_id: 'gmaps:' + pid, name: name.trim(), persona, section: classify('', persona),
-      categories: type || null, city, state: STATE[city] || null, address: address || null,
+      categories: type || null, city: canonicalCity(city), state: STATE[city] || null, address: address || null,
       phone: cleanPhone(phone), website: cleanWeb(web),
       maps_url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + city)}`,
       rating: rating ? Number(rating) : null, review_count: reviews ? Number(reviews) : null,

@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { classify } = require('./sections.cjs');
+const { canonicalCity } = require('./cities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');
@@ -32,7 +33,7 @@ const PERSONA_BY_CATEGORY = {
     const stage = r.claimed_by_sku_id ? 'ONBOARDED' : r.verified ? 'VERIFIED' : 'UNGRADED';
     await retry(() => sql`
       INSERT INTO crm_companies (external_id, name, persona, section, categories, city, state, website, source, source_ref, stage)
-      VALUES (${'dir:' + r.id}, ${r.name}, ${persona}, ${section}, ${r.category}, ${r.city}, ${r.state}, ${r.website},
+      VALUES (${'dir:' + r.id}, ${r.name}, ${persona}, ${section}, ${r.category}, ${canonicalCity(r.city)}, ${r.state}, ${r.website},
               'web_research', ${r.website}, ${stage})
       ON CONFLICT (external_id) DO UPDATE SET
         name = EXCLUDED.name, persona = EXCLUDED.persona, section = EXCLUDED.section, categories = EXCLUDED.categories,

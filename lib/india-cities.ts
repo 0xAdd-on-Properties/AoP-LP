@@ -58,7 +58,8 @@ const C: Record<string, [number, number]> = {
   'ahmadabad cantonment': [23.023, 72.572], bhatinda: [30.211, 74.945], morvi: [22.817, 70.837], kolapur: [16.705, 74.243],
   vishakapattanam: [17.687, 83.219], vishakhapatnam: [17.687, 83.219], vizag: [17.687, 83.219], rajamundry: [17.0, 81.804],
   trichy: [10.79, 78.705], bengaluru: [12.972, 77.594], gurugram: [28.459, 77.027], 'v.u. nagar': [22.54, 72.93],
-  hooghly: [22.9, 88.39], jaisalmer: [26.916, 70.908], dombivli: [19.217, 73.087], 'dombivli east': [19.217, 73.087],
+  hooghly: [22.9, 88.39], dharwad: [15.458, 75.008], puducherry: [11.934, 79.83], tiruchirappalli: [10.79, 78.705],
+  sriperumbudur: [12.969, 79.942], tadipatri: [14.907, 78.012], ambala: [30.378, 76.777], jaisalmer: [26.916, 70.908], dombivli: [19.217, 73.087], 'dombivli east': [19.217, 73.087],
 };
 
 /** Returns [lat, lng] for a CRM city name, or null when we don't have it. */
