@@ -1,0 +1,71 @@
+// Approximate [lat, lng] for the Indian towns that appear in the CRM, used to plot the admin
+// map. Keys are lowercase; aliases cover the alternate spellings found in the source data.
+const C: Record<string, [number, number]> = {
+  mumbai: [19.076, 72.878], bangalore: [12.972, 77.594], 'new delhi': [28.614, 77.209], delhi: [28.614, 77.209],
+  chennai: [13.083, 80.271], ahmedabad: [23.023, 72.572], hyderabad: [17.385, 78.487], secunderabad: [17.44, 78.498],
+  pune: [18.52, 73.857], jaipur: [26.912, 75.787], kolkata: [22.573, 88.364], noida: [28.535, 77.391],
+  udaipur: [24.586, 73.713], thane: [19.218, 72.978], vadodara: [22.307, 73.181], faridabad: [28.408, 77.313],
+  coimbatore: [11.017, 76.956], jalandhar: [31.326, 75.576], ludhiana: [30.901, 75.857], rajkot: [22.304, 70.802],
+  jodhpur: [26.239, 73.024], gurgaon: [28.459, 77.027], ghaziabad: [28.667, 77.449], aligarh: [27.897, 78.088],
+  indore: [22.72, 75.858], jamnagar: [22.47, 70.058], kota: [25.213, 75.865], vijayawada: [16.507, 80.648],
+  'navi mumbai': [19.033, 73.03], morbi: [22.817, 70.837], visakhapatnam: [17.687, 83.219], surat: [21.17, 72.831],
+  guntur: [16.307, 80.437], rajahmundry: [17.0, 81.804], tirupati: [13.629, 79.419], warangal: [17.969, 79.594],
+  nellore: [14.443, 79.987], chandigarh: [30.733, 76.779], kakinada: [16.989, 82.247], nizamabad: [18.672, 78.094],
+  karimnagar: [18.438, 79.129], nagpur: [21.146, 79.088], moradabad: [28.839, 78.777], howrah: [22.596, 88.264],
+  gandhidham: [23.075, 70.133], mangalore: [12.915, 74.856], mysore: [12.296, 76.639], gwalior: [26.218, 78.182],
+  agra: [27.177, 78.008], kochi: [9.931, 76.267], jalore: [25.346, 72.616], nashik: [19.998, 73.79],
+  madurai: [9.925, 78.12], hosur: [12.737, 77.826], ongole: [15.506, 80.049], bhopal: [23.259, 77.413],
+  chittorgarh: [24.879, 74.629], kishangarh: [26.568, 74.862], thangadh: [22.568, 71.2], bahadurgarh: [28.692, 76.935],
+  kanpur: [26.449, 80.331], mohali: [30.705, 76.717], hubli: [15.364, 75.124], sahibabad: [28.68, 77.36],
+  ankleshwar: [21.626, 73.015], aurangabad: [19.877, 75.343], markapur: [15.735, 79.268], 'abu road': [24.48, 72.783],
+  makrana: [27.043, 74.719], rewari: [28.199, 76.619], anand: [22.556, 72.952], bhilwara: [25.347, 74.64],
+  bhavnagar: [21.765, 72.151], vapi: [20.372, 72.905], valsad: [20.599, 72.934], amritsar: [31.634, 74.872],
+  ajmer: [26.45, 74.639], saharanpur: [29.968, 77.546], bhiwadi: [28.21, 76.861], meerut: [28.984, 77.706],
+  surendranagar: [22.727, 71.648], himatnagar: [23.598, 72.966], erode: [11.341, 77.717], pondicherry: [11.934, 79.83],
+  sonepat: [28.995, 77.019], ballabgarh: [28.34, 77.323], patiala: [30.34, 76.387], tuticorin: [8.764, 78.134],
+  raipur: [21.251, 81.63], thiruchirapalli: [10.79, 78.705], khammam: [17.247, 80.151], salem: [11.664, 78.146],
+  dombivili: [19.217, 73.087], solapur: [17.66, 75.906], vasai: [19.391, 72.839], bhuj: [23.242, 69.666],
+  'mandi gobindgarh': [30.668, 76.294], gandhinagar: [23.215, 72.636], ulhasnagar: [19.221, 73.163],
+  rajsamand: [25.071, 73.88], yamunanagar: [30.129, 77.267], bhubaneswar: [20.296, 85.825],
+  'ramganj mandi': [24.652, 75.939], belgaum: [15.85, 74.498], ahmednagar: [19.095, 74.75], alwar: [27.553, 76.634],
+  jagadhri: [30.168, 77.3], cuttack: [20.463, 85.879], 'ambala cantt': [30.378, 76.777], shivpuri: [25.423, 77.659],
+  beawar: [26.101, 74.318], panchkula: [30.695, 76.86], alappuzha: [9.498, 76.339], jaiselmer: [26.916, 70.908],
+  kurnool: [15.829, 78.037], panipat: [29.39, 76.969], lucknow: [26.847, 80.947], vellore: [12.916, 79.133],
+  ambernath: [19.186, 73.191], navsari: [20.95, 72.952], kalol: [23.246, 72.495], vidisha: [23.525, 77.808],
+  bellary: [15.14, 76.921], jalgaon: [21.007, 75.563], udupi: [13.341, 74.742], jabalpur: [23.182, 79.986],
+  pali: [25.771, 73.323], bhiwandi: [19.296, 73.063], hoogly: [22.9, 88.39], katni: [23.835, 80.394],
+  bharuch: [21.705, 72.998], chittoor: [13.216, 79.101], varanasi: [25.317, 82.973], dhaulpur: [26.703, 77.893],
+  palakkad: [10.775, 76.651], palanpur: [24.172, 72.438], thiruvananthapuram: [8.524, 76.936], sagar: [23.838, 78.738],
+  dehradun: [30.316, 78.032], kolhapur: [16.705, 74.243], patan: [23.85, 72.126], kannur: [11.875, 75.37],
+  medak: [18.045, 78.263], phagwara: [31.224, 75.774], karur: [10.961, 78.077], silvassa: [20.273, 73.008],
+  batala: [31.818, 75.203], dharmapuri: [12.127, 78.158], kalyan: [19.243, 73.135], khanna: [30.698, 76.217],
+  nadiad: [22.693, 72.861], bikaner: [28.022, 73.312], srinagar: [34.084, 74.797], amravati: [20.933, 77.752],
+  sivakasi: [9.449, 77.797], mehsana: [23.6, 72.37], dharwar: [15.458, 75.008], nalgonda: [17.057, 79.267],
+  satara: [17.68, 74.018], tiruvannamalai: [12.226, 79.074], haridwar: [29.946, 78.164], bathinda: [30.211, 74.945],
+  thrissur: [10.527, 76.214], nagercoil: [8.178, 77.434], rampur: [28.803, 79.025], theni: [10.011, 77.477],
+  barnala: [30.378, 75.547], banswara: [23.546, 74.443], sangrur: [30.245, 75.844], patancheru: [17.531, 78.265],
+  panaji: [15.491, 73.828], sirohi: [24.886, 72.859], muzaffarnagar: [29.473, 77.704], krishnagiri: [12.519, 78.214],
+  pudukottai: [10.38, 78.82], jhalawar: [24.597, 76.165], ranchi: [23.344, 85.31], ambaji: [24.331, 72.851],
+  sriperumpudur: [12.969, 79.942], tadpatri: [14.907, 78.012], 'mira bhayandar': [19.285, 72.869],
+  vinukonda: [16.05, 79.744], kadi: [23.297, 72.331], pollachi: [10.658, 77.008], goa: [15.27, 73.96],
+  margao: [15.27, 73.96], firozabad: [27.151, 78.395], godavarikhani: [18.757, 79.48], godhra: [22.775, 73.615],
+  kottayam: [9.591, 76.522], kumbakonam: [10.96, 79.375], gondal: [21.961, 70.793], vizianagaram: [18.107, 83.395],
+  cuddapah: [14.467, 78.824], sikar: [27.614, 75.139], ranipet: [12.929, 79.333], wankaner: [22.617, 70.945],
+  khurja: [28.253, 77.855], umbergaon: [20.18, 72.75], waghodia: [22.31, 73.65], billimora: [20.757, 72.963],
+  udhna: [21.16, 72.84], gota: [23.1, 72.54], chhatral: [23.28, 72.45], sikandarabad: [28.45, 77.69],
+  chimakurthy: [15.57, 80.07], betamcherla: [15.46, 78.14], amaravati: [16.573, 80.358], eluru: [16.711, 81.095],
+  machilipatnam: [16.19, 81.138], kadapa: [14.467, 78.824], anantapur: [14.681, 77.6], srikakulam: [18.296, 83.897],
+  'ahmadabad cantonment': [23.023, 72.572], bhatinda: [30.211, 74.945], morvi: [22.817, 70.837], kolapur: [16.705, 74.243],
+  vishakapattanam: [17.687, 83.219], vishakhapatnam: [17.687, 83.219], vizag: [17.687, 83.219], rajamundry: [17.0, 81.804],
+  trichy: [10.79, 78.705], bengaluru: [12.972, 77.594], gurugram: [28.459, 77.027], 'v.u. nagar': [22.54, 72.93],
+  hooghly: [22.9, 88.39], jaisalmer: [26.916, 70.908], dombivli: [19.217, 73.087], 'dombivli east': [19.217, 73.087],
+};
+
+/** Returns [lat, lng] for a CRM city name, or null when we don't have it. */
+export function cityCoords(name: string | null | undefined): [number, number] | null {
+  if (!name) return null;
+  const key = name.toLowerCase().trim();
+  if (C[key]) return C[key];
+  const first = key.split(/[,/(]/)[0].trim(); // "Chimakurthy, Prakasam" -> "chimakurthy"
+  return C[first] ?? null;
+}

@@ -83,9 +83,25 @@ export async function GET(req: NextRequest) {
     ? `${whereBase ? whereBase + ' AND' : 'WHERE'} section = ${add(section)}`
     : whereBase;
 
+  // Map bubbles: per-city counts under every filter except the city itself (so the map
+  // stays complete while you drill into one city).
+  const mv: unknown[] = [];
+  const ma = (v: unknown) => { mv.push(v); return `$${mv.length}`; };
+  const mapWhere: string[] = ['city IS NOT NULL'];
+  if (q) mapWhere.push(`(name ILIKE ${ma('%' + q + '%')} OR categories ILIKE ${ma('%' + q + '%')})`);
+  if (section) mapWhere.push(`section = ${ma(section)}`);
+  if (source && SOURCES.includes(source)) mapWhere.push(`source = ${ma(source)}`);
+  if (persona && PERSONAS.includes(persona)) mapWhere.push(`persona = ${ma(persona)}`);
+  if (stage && STAGES.includes(stage)) mapWhere.push(`stage = ${ma(stage)}`);
+  if (listed === 'true') mapWhere.push('listed = TRUE');
+  if (status && CONNECT_STATUSES.includes(status)) mapWhere.push(`connect_status = ${ma(status)}`);
+  if (bookmarked === 'true') {
+    mapWhere.push(`EXISTS (SELECT 1 FROM crm_bookmarks bk WHERE bk.company_id = crm_companies.id AND bk.user_id = ${ma(dbUser.id)})`);
+  }
+
   const listParamCount = vals.length; // params the WHERE clause uses
   const meParam = add(dbUser.id); // only used by the row query below
-  const [rows, totalRows, sections, sources, personas, cities] = await Promise.all([
+  const [rows, totalRows, sections, sources, personas, cities, mapCities] = await Promise.all([
     sql.query(`SELECT ${COLUMNS}, connect_status, status_updated_at, last_contacted_at,
                  (SELECT COALESCE(u.display_name, split_part(u.email, '@', 1)) FROM users u WHERE u.id = crm_companies.status_updated_by) AS status_updated_by_name,
                  EXISTS (SELECT 1 FROM crm_bookmarks b WHERE b.company_id = crm_companies.id AND b.user_id = ${meParam}) AS bookmarked,
@@ -102,6 +118,8 @@ export async function GET(req: NextRequest) {
     sql`SELECT persona, COUNT(*)::int AS n FROM crm_companies GROUP BY persona ORDER BY n DESC`,
     sql`SELECT city, COUNT(*)::int AS n FROM crm_companies WHERE city IS NOT NULL
         GROUP BY city ORDER BY n DESC LIMIT 40`,
+    sql.query(`SELECT INITCAP(LOWER(city)) AS city, COUNT(*)::int AS n FROM crm_companies
+               WHERE ${mapWhere.join(' AND ')} GROUP BY 1 ORDER BY n DESC LIMIT 500`, mv),
   ]);
 
   return NextResponse.json({
@@ -109,7 +127,7 @@ export async function GET(req: NextRequest) {
     me_id: dbUser.id,
     companies: rows,
     total: totalRows[0]?.n ?? 0,
-    facets: { sections, sources, personas, cities },
+    facets: { sections, sources, personas, cities, mapCities },
   });
 }
 

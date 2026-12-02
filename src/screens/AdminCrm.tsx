@@ -5,7 +5,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStackApp, useUser } from '@hexclave/next';
 import { ArrowLeft, Search, ExternalLink, ShieldCheck, Phone, MapPin, Star, Check, Bookmark, MessageSquare, Trash2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import StandardNavbar from '../components/StandardNavbar';
+import { cityCoords } from '../../lib/india-cities';
+
+// Leaflet needs the browser, so the map is loaded client-side only.
+const IndiaMap = dynamic(() => import('../components/IndiaMap'), {
+  ssr: false,
+  loading: () => <div className="w-full h-[460px] sm:h-[520px] rounded-2xl bg-[#eef1f4] animate-pulse" />,
+});
 import { SERVICE_CITIES } from '../../lib/service-options';
 
 type Company = {
@@ -52,6 +60,7 @@ type Facets = {
   sources: { source: string; n: number }[];
   personas: { persona: string; n: number }[];
   cities: { city: string; n: number }[];
+  mapCities: { city: string; n: number }[];
 };
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -122,6 +131,7 @@ export default function AdminCrm() {
   const [source, setSource] = useState('');
   const [persona, setPersona] = useState('');
   const [listedOnly, setListedOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [statusFilter, setStatusFilter] = useState('');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [meId, setMeId] = useState<number | null>(null);
@@ -339,6 +349,10 @@ export default function AdminCrm() {
     `px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
       active ? 'bg-[#1d1d1f] text-white' : 'bg-white border border-black/10 text-[#1d1d1f] hover:bg-black/5'
     }`;
+  const mapRows = facets?.mapCities ?? [];
+  const plotted = mapRows.filter((c) => cityCoords(c.city)).reduce((sum, c) => sum + c.n, 0);
+  const plottedCities = mapRows.filter((c) => cityCoords(c.city)).length;
+  const unplotted = mapRows.reduce((sum, c) => sum + c.n, 0) - plotted;
   const sectionTotal = facets?.sections.reduce((s, x) => s + x.n, 0) ?? 0;
   const listedCount = companies?.filter((c) => c.listed).length ?? 0;
 
@@ -351,7 +365,22 @@ export default function AdminCrm() {
           Back to Admin
         </Link>
 
-        <h1 className="text-3xl font-bold text-[#1d1d1f] mb-2">Supplier &amp; Provider CRM</h1>
+        <div className="flex items-start justify-between gap-4 flex-wrap mb-2">
+          <h1 className="text-3xl font-bold text-[#1d1d1f]">Supplier &amp; Provider CRM</h1>
+          <div className="inline-flex rounded-full bg-white border border-black/10 p-1">
+            {(['map', 'list'] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => { setViewMode(m); setCity(''); }}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${
+                  viewMode === m ? 'bg-[#1d1d1f] text-white' : 'text-[#1d1d1f] hover:bg-black/5'
+                }`}
+              >
+                {m} view
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="text-[#6e6e73] mb-1">
           Admin only. Nothing here is public until you list a company in the cities you've agreed with them.
         </p>
@@ -394,6 +423,9 @@ export default function AdminCrm() {
             className="bg-white border border-black/10 rounded-xl px-3 py-2.5 text-sm text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
           >
             <option value="">All cities</option>
+            {city && !facets?.cities.some((c) => c.city.toLowerCase() === city.toLowerCase()) && (
+              <option value={city}>{city}</option>
+            )}
             {facets?.cities.map((c) => (
               <option key={c.city} value={c.city}>{c.city} ({c.n})</option>
             ))}
@@ -422,6 +454,29 @@ export default function AdminCrm() {
           <div className="bg-red-50 border border-red-100 text-red-700 text-sm rounded-2xl p-4 mb-6">{error}</div>
         )}
 
+        {viewMode === 'map' && (
+          <div className="mb-6">
+            <IndiaMap cities={facets?.mapCities ?? []} selectedCity={city} onSelect={setCity} />
+            <div className="flex items-center justify-between gap-3 flex-wrap mt-3 text-sm text-[#6e6e73]">
+              <span>
+                {plotted.toLocaleString()} companies plotted across {plottedCities} cities
+                {unplotted > 0 && ` · ${unplotted.toLocaleString()} in towns not on the map`}
+              </span>
+              <span className="text-xs text-[#86868b]">Bubble size = number of companies. Click a city to see them.</span>
+            </div>
+            {city && (
+              <div className="mt-4 flex items-center gap-2">
+                <span className="text-sm font-semibold text-[#1d1d1f]">Showing {city}</span>
+                <button onClick={() => setCity('')} className="text-xs font-medium text-emerald-700 hover:underline">Clear city</button>
+              </div>
+            )}
+            {!city && (
+              <p className="mt-4 text-sm text-[#86868b]">Pick a city on the map, or switch to List to browse everything.</p>
+            )}
+          </div>
+        )}
+
+        {(viewMode === 'list' || city) && (
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6">
           {/* Sections */}
           <aside className="min-w-0">
@@ -668,6 +723,7 @@ export default function AdminCrm() {
             )}
           </section>
         </div>
+        )}
       </main>
     </div>
   );
