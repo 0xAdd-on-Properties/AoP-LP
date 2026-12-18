@@ -17,41 +17,35 @@ const Footer = () => {
     "Properties": [
       "Buy Properties",
       "Rent Properties",
+      "Sell Your Property",
+      "Virtual Tours",
+      "Mortgage Financing",
+      "Top Builders",
+      "Top Architects",
+      "Hire Skilled Trades"
+    ],
+    "Markets": [
+      "Building Materials",
+      "Furnishings",
+      "Home Systems",
+      "3D Modelling",
+      "Asset Tokenization"
+    ],
+    "AoP Eco": [
+      "AoP Eco Home",
+      "EcoProps",
       "Earthships",
       "Mandala Homes",
       "Manduva Homes",
       "Eco Communes",
-      "Virtual Tours",
-      "Top Builders",
-      "Top Architects",
-      "Hire Skilled Trades",
-      "Mortgage Financing"
-    ],
-    "Marketplace": [
-      "Sustainable Materials",
-      "Renewable Energy",
-      "Water Systems", 
-      "Smart Home Tech",
-      "Urban Gardens",
-      "Waste Management"
-    ],
-    "Technologies": [
-      "3D Printed Construction",
-      "Bio Pools & Gardens",
-      "Carbon Sink Creation",
-      "Agroforestry Systems",
-      "Smart Climate Control",
-      "Asset Tokenization",
-      "Sustainable Architecture",
-      "Web3 Integration"
+      "EcoZones"
     ],
     "Company": [
       "About Us",
       "Our Vision",
       "Careers",
       "Join as a Provider",
-      "Research & Development",
-      "Sustainability Report"
+      "Become a Local Partner"
     ]
   };
 
@@ -71,22 +65,16 @@ const Footer = () => {
     "About Us": "/about-us",
     "Our Vision": "/vision",
     "Careers": "/careers",
-    "Sustainable Materials": "/materials-marketplace",
-    "Renewable Energy": "/sustainable-systems-marketplace",
-    "Water Systems": "/sustainable-systems-marketplace",
-    "Smart Home Tech": "/smart-apartments",
-    "Urban Gardens": "/ecozones",
-    "Waste Management": "/sustainable-systems-marketplace",
-    "3D Printed Construction": "/simple-3d-modelling",
-    "Bio Pools & Gardens": "/ecozones",
-    "Carbon Sink Creation": "/ecozones",
-    "Agroforestry Systems": "/ecozones",
-    "Smart Climate Control": "/sustainable-systems-marketplace",
+    "Become a Local Partner": "/careers",
+    "Sell Your Property": "/sell",
+    "Building Materials": "/materials-marketplace",
+    "Furnishings": "/furnishings-marketplace",
+    "Home Systems": "/sustainable-systems-marketplace",
+    "3D Modelling": "/simple-3d-modelling",
     "Asset Tokenization": "/asset-tokenization",
-    "Sustainable Architecture": "/ecoprops",
-    "Web3 Integration": "/web3",
-    "Research & Development": "/sustainable-technologies-marketplace",
-    "Sustainability Report": "/vision",
+    "AoP Eco Home": "/eco",
+    "EcoProps": "/ecoprops",
+    "EcoZones": "/ecozones",
   };
 
   // Add real profile URLs here to show the icons; with none set the row stays hidden
@@ -103,10 +91,10 @@ const Footer = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="max-w-2xl mx-auto text-center">
             <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-              Stay updated with sustainable living
+              Stay in the loop
             </h3>
             <p className="text-white/60 text-base sm:text-lg mb-8">
-              Get the latest updates on sustainable properties, new technologies, and eco-friendly solutions delivered to your inbox.
+              New listings, verified properties and updates from Add On Properties, delivered to your inbox.
             </p>
 
             <NewsletterForm />
@@ -125,13 +113,13 @@ const Footer = () => {
                 <h2 className="text-xl font-bold text-white">
                   Add On Properties
                 </h2>
-                <p className="text-xs text-white/50">Sustainable Living Solutions</p>
+                <p className="text-xs text-white/50">Trust &amp; Best</p>
               </div>
             </div>
 
             <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Transforming India's real estate landscape by blending ancient architectural wisdom
-              with cutting-edge sustainable technologies. Making eco-friendly living accessible for all.
+              Discover, verify, buy, build and manage property across India, with one team
+              and one platform for the whole life of a property.
             </p>
 
             <div className="space-y-3 mb-6">
@@ -204,7 +192,7 @@ const Footer = () => {
                 Terms of Service
               </Link>
               <Link href="/vision" className="text-white/50 hover:text-white text-sm transition-colors">
-                Sustainability Commitment
+                Our Vision
               </Link>
             </div>
           </div>

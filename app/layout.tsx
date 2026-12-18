@@ -4,9 +4,9 @@ import Providers from './providers';
 import '@/src/index.css';
 
 export const metadata: Metadata = {
-  title: 'AddonProp - Complete Property Ecosystem',
-  description: "India's leading platform for sustainable property marketplace, eco-friendly construction materials, and smart real estate solutions.",
-  keywords: 'property marketplace, sustainable construction, eco properties, real estate India, green buildings, smart homes',
+  title: 'Add On Properties - Discover, verify, buy, build and manage property',
+  description: 'Find a verified home, buy or rent it, build it and look after it. One platform for the whole life of a property, across India.',
+  keywords: 'property marketplace, buy property, rent property, sell property, verified property, real estate India, builders, plots',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

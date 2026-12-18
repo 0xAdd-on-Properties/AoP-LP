@@ -7,7 +7,7 @@ import { ArrowUpRight } from 'lucide-react';
 const doorways = [
   {
     title: 'AddonProps',
-    tagline: 'Buy, sell, and rent real estate',
+    tagline: 'Buy, sell and rent, with documents checked',
     href: '/aop',
     bg: 'bg-blue-700',
   },
@@ -18,16 +18,16 @@ const doorways = [
     bg: 'bg-emerald-700',
   },
   {
-    title: 'AddonEco',
-    tagline: 'Reclaiming villages, cities & land as biodiversity zones',
-    href: '/ecozones',
-    bg: 'bg-emerald-500',
-  },
-  {
     title: 'AopMarkets',
     tagline: 'Materials, furnishings & sustainable tech',
     href: '/aopmarkets',
     bg: 'bg-blue-500',
+  },
+  {
+    title: 'AddonEcoZone',
+    tagline: 'Reclaiming villages, cities & land as biodiversity zones',
+    href: '/ecozones',
+    bg: 'bg-emerald-500',
   },
 ];
 

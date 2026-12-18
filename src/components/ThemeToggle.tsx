@@ -65,8 +65,8 @@ const ThemeToggle = () => {
     },
     {
       icon: <Building className="w-4 h-4" />,
-      label: "AEco",
-      description: "Ecosystem Universe",
+      label: "AoP Eco",
+      description: "Sustainable homes & ecozones",
       link: "/eco"
     },
     {
