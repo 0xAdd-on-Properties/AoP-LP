@@ -8,7 +8,7 @@ const spaces = [
     title: 'AoP Markets',
     tagline: 'Materials, furnishings and tools to build and fit out',
     href: '/aopmarkets',
-    bg: 'bg-blue-600',
+    bg: 'bg-gradient-to-br from-[#4a0d43] to-[#8f1d3f]',
   },
   {
     title: 'AoP EcoProps',
@@ -29,7 +29,7 @@ const MoreFromAop = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="max-w-2xl">
-          <p className="text-sm font-medium text-blue-700 mb-3">More from Add On Properties</p>
+          <p className="text-sm font-medium text-fuchsia-700 mb-3">More from Add On Properties</p>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#1d1d1f] tracking-tight">Go further</h2>
         </div>
         <Link href="/eco" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-800">

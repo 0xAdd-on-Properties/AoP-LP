@@ -36,11 +36,11 @@ const LandingHero = () => {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="min-w-0 space-y-6 sm:space-y-8">
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-fuchsia-700">
               <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Trust &amp; Best
             </p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#1d1d1f] leading-[1.05]">
-              Property you can trust, <span className="text-blue-700">from search to keys.</span>
+              Property you can trust, <span className="bg-gradient-to-r from-fuchsia-700 to-rose-600 bg-clip-text text-transparent">from search to keys.</span>
             </h1>
             <p className="text-base sm:text-lg text-[#6e6e73] leading-relaxed max-w-xl">
               Find a verified home, buy or rent it, build it and look after it. One platform for the whole life of a property.
@@ -67,7 +67,7 @@ const LandingHero = () => {
               {mode === 'sell' ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pb-1">
                   <p className="text-sm text-[#6e6e73]">Selling or renting out your property? Share the details and our team lists it for you.</p>
-                  <button type="submit" className="bg-blue-700 hover:bg-blue-800 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
+                  <button type="submit" className="bg-gradient-to-r from-fuchsia-700 to-rose-600 hover:from-fuchsia-800 hover:to-rose-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
                     List my property
                   </button>
                 </div>
@@ -78,7 +78,7 @@ const LandingHero = () => {
                       value={kind}
                       onChange={(e) => setKind(e.target.value)}
                       aria-label="Property kind"
-                      className="appearance-none bg-[#f5f5f7] rounded-xl pl-4 pr-9 py-3 text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-blue-700/40 text-sm w-full"
+                      className="appearance-none bg-[#f5f5f7] rounded-xl pl-4 pr-9 py-3 text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-fuchsia-700/30 text-sm w-full"
                     >
                       {KINDS.map((o) => (
                         <option key={o.value || 'any'} value={o.value}>{o.label}</option>
@@ -94,10 +94,10 @@ const LandingHero = () => {
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="City, locality or project"
                       aria-label="City, locality or project"
-                      className="w-full pl-10 pr-3 py-3 bg-[#f5f5f7] rounded-xl text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-blue-700/40 text-sm"
+                      className="w-full pl-10 pr-3 py-3 bg-[#f5f5f7] rounded-xl text-[#1d1d1f] placeholder-[#86868b] focus:outline-none focus:ring-2 focus:ring-fuchsia-700/30 text-sm"
                     />
                   </div>
-                  <button type="submit" className="bg-blue-700 hover:bg-blue-800 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
+                  <button type="submit" className="bg-gradient-to-r from-fuchsia-700 to-rose-600 hover:from-fuchsia-800 hover:to-rose-700 px-6 py-3 rounded-xl font-semibold text-white transition-colors text-sm whitespace-nowrap">
                     Search
                   </button>
                 </div>

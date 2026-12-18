@@ -37,7 +37,7 @@ const WhoFor = () => (
   <section id="who-for" className="py-16 sm:py-24 bg-[#f5f5f7]">
     <div className="max-w-7xl mx-auto px-4 sm:px-6">
       <div className="max-w-2xl mb-10 sm:mb-14">
-        <p className="text-sm font-medium text-blue-700 mb-3">Who it&apos;s for</p>
+        <p className="text-sm font-medium text-fuchsia-700 mb-3">Who it&apos;s for</p>
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1d1d1f] tracking-tight">
           Pick your starting point
         </h2>
@@ -48,14 +48,14 @@ const WhoFor = () => (
           <Link
             key={title}
             href={href}
-            className="group flex flex-col rounded-3xl bg-white p-6 border border-black/5 hover:border-blue-700/30 hover:shadow-md transition-all"
+            className="group flex flex-col rounded-3xl bg-white p-6 border border-black/5 hover:border-fuchsia-700/25 hover:shadow-md transition-all"
           >
-            <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mb-5">
+            <div className="w-11 h-11 rounded-2xl bg-fuchsia-50 text-fuchsia-700 flex items-center justify-center mb-5">
               <Icon className="w-5 h-5" aria-hidden="true" />
             </div>
             <h3 className="text-lg font-semibold text-[#1d1d1f] mb-2">{title}</h3>
             <p className="text-sm text-[#6e6e73] leading-relaxed flex-1">{body}</p>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700">
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-fuchsia-700">
               {cta} <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
             </span>
           </Link>
