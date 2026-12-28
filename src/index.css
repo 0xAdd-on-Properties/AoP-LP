@@ -90,3 +90,41 @@ input[type="text"], input[type="email"], input[type="password"], textarea, selec
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, #059669, #2563EB);
 }
+
+/* ---------- AoP landing: motion and type (weighted ease, transform and opacity only) ---------- */
+.aop-landing { font-family: var(--font-aop), system-ui, sans-serif; }
+.aop-ease { transition: background-color 300ms cubic-bezier(0.22,1,0.36,1), color 300ms cubic-bezier(0.22,1,0.36,1), transform 500ms cubic-bezier(0.22,1,0.36,1), opacity 300ms cubic-bezier(0.22,1,0.36,1); }
+.aop-press:active { transform: scale(0.98); }
+.aop-ink { background: linear-gradient(90deg, #000000, #666666); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@keyframes aop-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes aop-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes aop-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aop-plan-settle { from { opacity: 1; } to { opacity: 0.28; } }
+@keyframes aop-photo-in { from { opacity: 0.12; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+@keyframes aop-check-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.aop-rise { animation: aop-rise 800ms cubic-bezier(0.22,1,0.36,1) both; }
+.aop-plan path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: aop-draw 1400ms cubic-bezier(0.22,1,0.36,1) 200ms forwards; }
+.aop-plan path:nth-child(2) { animation-delay: 450ms; }
+.aop-plan path:nth-child(3) { animation-delay: 650ms; }
+.aop-plan path:nth-child(4) { animation-delay: 800ms; }
+.aop-plan path:nth-child(5) { animation-delay: 900ms; }
+.aop-plan-labels { opacity: 0; animation: aop-fade-in 600ms cubic-bezier(0.22,1,0.36,1) 1000ms forwards; }
+.aop-plan-wrap { animation: aop-plan-settle 900ms cubic-bezier(0.22,1,0.36,1) 1700ms both; }
+.aop-photo { animation: aop-photo-in 1200ms cubic-bezier(0.22,1,0.36,1) 1500ms both; }
+.aop-card { animation: aop-rise 700ms cubic-bezier(0.22,1,0.36,1) 1600ms both; }
+.aop-check { animation: aop-check-in 500ms cubic-bezier(0.22,1,0.36,1) both; }
+
+.aop-word { color: rgba(17,17,17,0.28); transition: color 500ms cubic-bezier(0.22,1,0.36,1); }
+.aop-word.is-on { color: #111111; }
+.aop-reveal { opacity: 0; transform: translateY(32px); transition: opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1); }
+.aop-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aop-rise, .aop-card, .aop-check, .aop-photo, .aop-plan-wrap, .aop-plan-labels { animation: aop-fade-in 1ms both; }
+  .aop-plan path { animation: none; stroke-dashoffset: 0; }
+  .aop-plan-wrap { opacity: 0.28; }
+  .aop-word { color: #111111; transition: none; }
+  .aop-reveal { opacity: 1; transform: none; transition: none; }
+}
